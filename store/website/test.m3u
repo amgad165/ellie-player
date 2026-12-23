@@ -1,0 +1,13 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="test1" group-title="Test channels",Live test channel (Unified Streaming demo)
+https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8
+#EXTINF:-1 tvg-id="test2" group-title="Test channels",Test channel 2 (Tears of Steel stream)
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/8f/Sintel_poster.jpg" group-title="Open movies",Sintel trailer (Full HD)
+https://media.w3.org/2010/05/sintel/trailer_hd.mp4
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/c/c5/Big_buck_bunny_poster_big.jpg" group-title="Open movies",Big Buck Bunny
+https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/7/70/Tos-poster.png" group-title="Open movies",Tears of Steel
+https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e8/Elephants_Dream_s5_both.jpg" group-title="Open movies",Elephants Dream
+https://archive.org/download/ElephantsDream/ed_hd.mp4

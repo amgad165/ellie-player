@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>Ellie Player</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="screens"></div>
+    <div id="player" class="hidden">
+      <video id="video" preload="auto"></video>
+      <div id="player-spinner" class="spinner hidden"></div>
+      <div id="player-subs" class="hidden" dir="auto"></div>
+      <div id="osd" class="osd hidden"></div>
+      <div id="player-panel" class="hidden"></div>
+      <div id="player-status" class="hidden"></div>
+      <div id="player-card" class="hidden"></div>
+    </div>
+    <div id="dialog" class="hidden"></div>
+    <div id="toast" class="hidden"></div>
+    <div id="loader" class="hidden"><div class="spinner"></div><div id="loader-text"></div></div>
+  </div>
+
+  <!-- Plain scripts (no ES modules) so older webOS (4.x, Chromium 53) can run them. -->
+  <script src="js/config.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/pc.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/screens.js"></script>
+  <script src="js/pc-screens.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

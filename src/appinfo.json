@@ -1,0 +1,16 @@
+{
+  "id": "com.ellieplayer.app",
+  "version": "1.0.2",
+  "vendor": "AmgadTech",
+  "type": "web",
+  "main": "index.html",
+  "title": "Ellie Player",
+  "appDescription": "Play your own playlist and the videos on your PC",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#08090c",
+  "iconColor": "#2360d8",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "requiredACG": ["network.query"]
+}

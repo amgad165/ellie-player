@@ -1,0 +1,61 @@
+# Ellie Player (LG webOS)
+
+A "bring your own playlist" IPTV player for LG TVs, similar to IPTV Smarters. The user enters the
+Xtream Codes login (server, username, password) or the M3U link they got from their IPTV provider.
+The app then organizes Live TV, Movies and Series and plays them. **The app ships no content.**
+
+## Features (v1.0)
+- Xtream Codes login (account status and expiry) and M3U playlists; several saved playlists
+- Live TV: categories, channel list, guide panel, favorites (yellow key); in the player: OK = channel list over the video, ▲▼ / CH+/- zapping, number keys
+- Movies: poster grid, details (plot, year, genre, rating), resume / play from start, favorites
+- Series: seasons → episodes, resume per episode, next-episode countdown, episode list in the player
+- Player: focusable controls, faster seeking while holding a key, audio/subtitle choice when the TV reports tracks,
+  automatic reconnect (dropped stream, frozen picture, no network) that continues at the same place, and error messages with a next step
+- My PC: videos from Windows PC folders through Ellie for PC (`pc/`): found on the network by itself, 6-digit pairing code, thumbnails, .srt/.vtt subtitles, resume
+- Home: last watched title, "Continue watching" and favorite channels; top menu on every main screen; search across channels, movies and series
+- Settings: live format (HLS `.m3u8` / MPEG-TS `.ts`, with automatic fallback), adult categories hidden until a parental PIN is entered
+- Remote: arrows/OK/BACK (461), media keys, and Magic Remote pointer (hover + click)
+- Runs on webOS 4.0+ (2018 TVs): plain ES2015, no build step, no dependencies in the app
+
+## Project layout
+```
+src/            the packaged app (this folder becomes the .ipk)
+  appinfo.json  webOS manifest. Change "id" before the first store submission; it can't change later
+  js/api.js     Xtream + M3U sources (same interface)
+  js/pc.js      finds, pairs with and reads the PC; js/pc-screens.js is its page
+  js/nav.js     remote-control spatial navigation
+  js/player.js  full-screen player and OSD
+  js/screens.js all screens
+  js/app.js     screen stack, key handling, login flow
+  fonts/        Figtree (SIL Open Font License, see OFL.txt)
+pc/             Ellie for PC: Server.cs (library + HTTP server), Program.cs (window, tray), build.js
+tools/          dev-only: dev server with CORS proxy, icon generator, test playlist
+```
+
+## Set up a new PC (Windows)
+1. Install [Git](https://git-scm.com/download/win), [Node.js](https://nodejs.org) 22 or newer (LTS) and Google Chrome.
+2. `git clone https://github.com/amgad165/ellie-player` (private: sign in to GitHub when asked), then `cd ellie-player`.
+3. `npm install`, then `npm run dev` and open http://localhost:5180. `npm test` runs all checks (a few minutes, needs internet).
+4. `npm run package` makes the TV app and `npm run build-pc` makes Ellie for PC; both go to `out/`, which is not in Git.
+
+Current state, decisions and open work: `CLAUDE.md`.
+
+## Develop in the browser
+```
+npm install
+npm run dev        # http://localhost:5180, use the arrow keys, Enter and Esc (= BACK)
+```
+Test M3U link: `http://localhost:5180/test.m3u` (public test streams).
+In the browser, API calls go through `/proxy` because of CORS. On the TV the app calls servers directly.
+
+## Run on an LG TV
+1. On the TV, install **Developer Mode** from the LG Content Store, sign in with your LG developer account, and turn on Dev Mode and Key Server.
+2. Register the TV once: `npx ares-setup-device` → add, name it `tv`, enter its IP, then `npx ares-novacom --device tv --getkey` with the passphrase shown on the TV.
+3. `npm run package` → `npm run install-tv` → `npm run launch-tv` (debug with `npm run inspect-tv`).
+
+## Store submission
+Everything for LG Seller Lounge is in `store/`; start with `store/SUBMISSION.md`.
+`node tools/screenshots.js` runs the main checks and remakes the store screenshots; `node tools/test-player.js` checks series, TV guide and errors.
+`npm run build-pc` builds `out/EllieForPC.exe` (uses the C# compiler that is part of Windows); check it with
+`node tools/test-pc.js` (program alone) and `node tools/test-mypc.js` (with the TV app). It is not code-signed yet.
+Branding: `src/js/config.js`, `src/appinfo.json`, `<title>` in `src/index.html`, `tools/make-icons.js`.
