@@ -4,9 +4,10 @@ Consumer IPTV player for LG TVs, published by the owner as an individual seller 
 `store/SUBMISSION.md` for the LG store. This file is the current state and the decisions behind it.
 
 ## State on 2026-12-24
-- Version **1.0.2**. The LG Seller Lounge draft is complete and the Self-check list is saved. **Last click still open:** Submit, agree
-  to LG's terms, Confirm, and OK on "Do you want to request QA?". The owner does this in a normal browser (Claude's browser panel always
-  answers Cancel to that pop-up). If the status is still "Save as Draft", it was not submitted.
+- Version **1.0.2** was **submitted to LG on 2026-12-24**; status "QA Request". The result appears in Seller Lounge (Applications).
+  While it is in review, keep the demo list and the website online and unchanged: LG's testers use them.
+  Three-month block: five rejections in a row, or a third submission with the same problems. So fix every listed reason before resubmitting.
+- The final "Do you want to request QA?" pop-up only works in a normal browser, not in Claude's browser panel.
 - Self-check list: 41 Pass on the owner's word (2026-12-24, "i have tested, pass all of them"), 12 N/A (the 11 in
   `store/tv-test-results.md` plus 23, adult content). Claude itself never saw video playback on a real TV.
 - The owner chose to submit for **4K (UHD) TVs only**. LG gives a 1920x1080 package to UHD models only; Full HD models need a second
@@ -29,7 +30,7 @@ Consumer IPTV player for LG TVs, published by the owner as an individual seller 
    LG clears the Self-check list when the version changes.
 
 ## Open
-- Final submit click (see State)
+- Wait for the LG review result
 - Full HD TVs: build, test and upload a 1280x720 package in the next update
 - LG account country should be Egypt (the site showed GB); search the name "Ellie" in the LG store and trademarks
 - Not tested: a real Xtream Codes login, My PC on a real TV, Ellie for PC behind the Windows firewall prompt
