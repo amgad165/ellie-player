@@ -2,6 +2,7 @@
 
 Consumer IPTV player for LG TVs, published by the owner as an individual seller (AmgadTech). Read `README.md` for the code and
 `store/SUBMISSION.md` for the LG store. This file is the current state and the decisions behind it.
+Step-by-step guides: `docs/1-start-at-home.md` (new PC, next steps), `docs/2-lg-review.md`, `docs/3-install-on-my-tv.md`, `docs/4-my-pc-streaming.md`.
 
 ## State on 2026-12-24
 - Version **1.0.2** was **submitted to LG on 2026-12-24**; status "QA Request". The result appears in Seller Lounge (Applications).
@@ -36,7 +37,7 @@ Consumer IPTV player for LG TVs, published by the owner as an individual seller 
    LG clears the Self-check list when the version changes.
 
 ## Open
-- Wait for the LG review result
+- Wait for the LG review result (about January 7 to 14, 2027); meanwhile test 1.0.3 on a real TV (`docs/3-install-on-my-tv.md`)
 - Upload 1.0.3 with both packages after LG answers; the UX document must be remade for 1.0.3
 - LG account country should be Egypt (the site showed GB); search the name "Ellie" in the LG store and trademarks
 - Not tested: a real Xtream Codes login, My PC on a real TV, Ellie for PC behind the Windows firewall prompt

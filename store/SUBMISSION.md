@@ -41,15 +41,14 @@ every row needs Pass or N/A, and a wrong N/A is a rejection reason.
   - 43, 45-47, 49-51: movies, live channels, seek, replay, resume
 
 ## D. Seller Lounge (seller.lgappstv.com)
-State on 2026-12-23: draft saved with images, country, texts, Service Info (Entertainment/Etc, version 1.0.2, 12+, no adult content,
+**1.0.2 was submitted on 2026-12-24; see `docs/2-lg-review.md`.** How the draft was filled: saved with images, country, texts, Service Info (Entertainment/Etc, version 1.0.2, 12+, no adult content,
 no data collected, privacy link, support e-mail), Feature Info (no special hardware, both remotes) and Test Info (UX document, tester note,
 no billing, no ads, no Geo IP block).
 The draft has 1.0.2 since 2026-12-23: package, app version, UX document, and a tester note that points to Try the demo (replaced with the Modify button in File Upload, which lets you set the version yourself).
-Still open, in this order:
+Notes from the submission:
 - webOS Cloud Test Lab: terms accepted 2026-12-23 with the owner's OK. Reserve a slot in Chrome (the time zone step asks a question
   Claude's browser pane cannot answer). Lab TVs: webOS 23, 24, 25, 26 only (UK, U.S.A, Korea sets), so webOS 4 to 22 stays untested there
 - Self-check list: LG clears it when the version changes. Every item Pass or N/A, real results only. The form saves only when all 53 items are answered; its All Pass button is wrong for the 11 N/A items (see tv-test-results.md)
-- Submit
 
 1. Sign in with an LG account and register as a seller (you accept the terms yourself).
 2. Create the app and upload the packages from `npm run package`: `uhd_1920x1080` (4K TVs) and `fhd_1280x720` (Full HD TVs). (1.0.2 was one 4K file.)
