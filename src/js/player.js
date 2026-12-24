@@ -636,7 +636,7 @@
     open: function (opts) {
       o = opts;
       o.epg = null; button = null;
-      playerEl.classList.remove('hidden');
+      playerEl.classList.remove('hidden'); document.body.classList.add('playing');
       load(opts.startAt || 0);
       clearInterval(saveTimer); clearInterval(tickTimer);
       saveTimer = setInterval(saveResume, 15000);
@@ -652,7 +652,7 @@
       [osdTimer, seekTimer, zapTimer, retryTimer, numTimer].forEach(clearTimeout);
       zapTimer = retryTimer = null; pendingSeek = null; numBuffer = '';
       stop();
-      playerEl.classList.add('hidden');
+      playerEl.classList.add('hidden'); document.body.classList.remove('playing');
       closePanel(); closeCard(); hideOsd(); setStatus(''); spin(false);
       var cb = o.onClose, idx = o.index;
       o = null;

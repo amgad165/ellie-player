@@ -36,7 +36,7 @@ tools/          dev-only: dev server with CORS proxy, icon generator, test playl
 1. Install [Git](https://git-scm.com/download/win), [Node.js](https://nodejs.org) 22 or newer (LTS) and Google Chrome.
 2. `git clone https://github.com/amgad165/ellie-player` (private: sign in to GitHub when asked), then `cd ellie-player`.
 3. `npm install`, then `npm run dev` and open http://localhost:5180. `npm test` runs all checks (a few minutes, needs internet).
-4. `npm run package` makes the TV app and `npm run build-pc` makes Ellie for PC; both go to `out/`, which is not in Git.
+4. `npm run package` makes the TV app (one file for 4K TVs, one for Full HD TVs) and `npm run build-pc` makes Ellie for PC; both go to `out/`, which is not in Git.
 
 Current state, decisions and open work: `CLAUDE.md`.
 
@@ -51,7 +51,7 @@ In the browser, API calls go through `/proxy` because of CORS. On the TV the app
 ## Run on an LG TV
 1. On the TV, install **Developer Mode** from the LG Content Store, sign in with your LG developer account, and turn on Dev Mode and Key Server.
 2. Register the TV once: `npx ares-setup-device` → add, name it `tv`, enter its IP, then `npx ares-novacom --device tv --getkey` with the passphrase shown on the TV.
-3. `npm run package` → `npm run install-tv` → `npm run launch-tv` (debug with `npm run inspect-tv`).
+3. `npm run package` → `npm run install-tv` (on a Full HD TV: `npm run install-tv-fhd`) → `npm run launch-tv` (debug with `npm run inspect-tv`).
 
 ## Store submission
 Everything for LG Seller Lounge is in `store/`; start with `store/SUBMISSION.md`.

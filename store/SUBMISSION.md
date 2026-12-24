@@ -52,7 +52,7 @@ Still open, in this order:
 - Submit
 
 1. Sign in with an LG account and register as a seller (you accept the terms yourself).
-2. Create the app and upload `out/com.ellieplayer.app_1.0.2_all.ipk`.
+2. Create the app and upload the packages from `npm run package`: `uhd_1920x1080` (4K TVs) and `fhd_1280x720` (Full HD TVs). (1.0.2 was one 4K file.)
 3. Upload `store/icon-400.png` (400x400, square, solid background; the tile color must be the same: `#2360d8`) and screenshots 1, 2, 3, 4, 8 and 5 from `store/screenshots/` (LG takes 6 at most).
 4. Paste the texts from `store/listing.md`.
 5. Geo-block: LG's checklist says "Yes" gets a multi-region app rejected.

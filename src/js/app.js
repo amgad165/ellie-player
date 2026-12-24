@@ -190,7 +190,7 @@
     else if (e.type === 'click') { Nav.focus(el); Nav.select(); }
   }
 
-  /* Fit the 1920x1080 stage into any window (desktop browser during development). */
+  /* Fit the 1920x1080 stage into the window: 1280x720 on Full HD TVs, any size in a desktop browser. */
   function fit() {
     var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
     document.getElementById('stage').style.transform = s === 1 ? '' : 'scale(' + s + ')';

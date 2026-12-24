@@ -1,7 +1,7 @@
 // Checks the main flows with the test playlist and saves the store screenshots to store/screenshots.   node tools/screenshots.js
 'use strict';
 const fs = require('fs'), path = require('path');
-require('./harness').run(5181, 9333, async ({ PORT, dir, sleep, check, cdp, ev, key, type, mouse, until, shot, look, menu, click, clickOn, count, active, screenName, focus, playing, UP, LEFT, RIGHT, DOWN, OK, BACK }) => {
+require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, sleep, check, cdp, ev, key, type, mouse, until, shot, look, menu, click, clickOn, count, active, screenName, focus, playing, UP, LEFT, RIGHT, DOWN, OK, BACK }) => {
   // add the M3U playlist using only the remote keys
   await shot('7-add-playlist');
   // the demo, with the remote only
@@ -23,6 +23,7 @@ require('./harness').run(5181, 9333, async ({ PORT, dir, sleep, check, cdp, ev, 
   await key(RIGHT); check('channel panel follows focus', /Live test channel/.test(await ev(`document.querySelector('.guide').textContent`)));
   await key(405); check('yellow key adds a favorite', await count('.star.on') === 1);
   await key(OK); check('live channel plays', await until(playing));
+  check('video fills the window without a transform', await ev(`(function(){var v=document.getElementById('video'),r=v.getBoundingClientRect();if(r.left||r.top||r.width!==innerWidth||r.height!==innerHeight)return false;for(var e=v;e;e=e.parentElement)if(getComputedStyle(e).transform!=='none')return false;return getComputedStyle(v).visibility==='visible'})()`));
   await sleep(5500); check('info bar hides', await ev(`document.getElementById('osd').classList.contains('hidden')`));
   await mouse('mouseMoved', 900, 500); await mouse('mouseMoved', 920, 520);
   check('pointer movement shows info bar', await ev(`!document.getElementById('osd').classList.contains('hidden')`));
@@ -31,6 +32,7 @@ require('./harness').run(5181, 9333, async ({ PORT, dir, sleep, check, cdp, ev, 
   await key(UP); await sleep(600); check('UP/DOWN changes channel', await until(playing) && await ev(`/Live test/.test(document.querySelector('#osd').textContent)`)); await look('live');
   await key(BACK); check('BACK leaves the player', await ev(`!IPTV.Player.isOpen()`));
   await key(BACK, 2); check('BACK returns home', await ev(screenName) === 'home');
+  check('video is hidden after playing', await ev(`getComputedStyle(document.getElementById('video')).visibility==='hidden'`));
   check('favorite is on Home', await count('.ch-tile') === 1);
 
   // movies, opened from the top menu
@@ -68,9 +70,9 @@ require('./harness').run(5181, 9333, async ({ PORT, dir, sleep, check, cdp, ev, 
 
   // privacy policy, adult PIN
   await menu(6); check('menu opens Settings', await ev(screenName) === 'settings'); await shot('6-settings');
-  check('settings fit on screen', await ev(`Array.prototype.every.call(document.querySelectorAll('.screen.active .focusable, .screen.active p'),function(e){return e.getBoundingClientRect().bottom<1050})`));
+  check('settings fit on screen', await ev(`Array.prototype.every.call(document.querySelectorAll('.screen.active .focusable, .screen.active p'),function(e){return e.getBoundingClientRect().bottom<${1050 * SCALE}})`));
   await ev(`Array.prototype.filter.call(document.querySelectorAll('.screen.active .btn'),function(b){return /Privacy policy/.test(b.textContent)})[0]._onSelect()`);
-  check('privacy policy fits on screen', await ev(`document.querySelector('.policy').getBoundingClientRect().bottom<1050`), await ev(`document.querySelector('.policy').getBoundingClientRect().bottom`));
+  check('privacy policy fits on screen', await ev(`document.querySelector('.policy').getBoundingClientRect().bottom<${1050 * SCALE}`), await ev(`document.querySelector('.policy').getBoundingClientRect().bottom`));
   await cdp('Page.captureScreenshot').then((r) => fs.writeFileSync(path.join(dir, '..', 'iptv-privacy.png'), Buffer.from(r.result.data, 'base64')));
   await key(OK);
   const pick = `Array.prototype.filter.call(document.querySelectorAll('.screen.active .chip'),function(b){return /PIN/.test(b.textContent)})[0]._onSelect()`;

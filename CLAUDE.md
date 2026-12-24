@@ -12,6 +12,11 @@ Consumer IPTV player for LG TVs, published by the owner as an individual seller 
   `store/tv-test-results.md` plus 23, adult content). Claude itself never saw video playback on a real TV.
 - The owner chose to submit for **4K (UHD) TVs only**. LG gives a 1920x1080 package to UHD models only; Full HD models need a second
   package with resolution 1280x720.
+- Version **1.0.3** is ready in this repository, **not uploaded**: it adds the Full HD package. Upload only after LG answers about 1.0.2,
+  and add LG's fixes first if it was rejected. Tested on the PC at both sizes, not on any TV. The video element moved out of `#stage`,
+  because LG says no CSS transform may affect the video area; this also changes the 4K package, so try both on a TV if possible.
+- Correction for the Self-check list: the app does have a parental PIN that hides adult categories of a playlist (Settings). Item 23 is N/A
+  because the app and the demo contain no adult content, not because there is no PIN.
 - "Try the demo" on the first page opens https://amgad165.github.io/ellie/test.m3u, so LG's testers and new users need no playlist.
   The list can be changed without a new app version: edit `tools/test-playlist.m3u`, copy it to `store/website/test.m3u`,
   and push it to the public repository `amgad165/ellie` (GitHub Pages).
@@ -25,13 +30,14 @@ Consumer IPTV player for LG TVs, published by the owner as an individual seller 
 
 ## After changing the app
 1. Raise the version in `src/appinfo.json`, `src/js/config.js` and `package.json` (twice).
-2. Run `npm test`, then `npm run package`. If screens changed: `tools/make-ux-doc.ps1` (needs PowerPoint).
+2. Run `npm test` (includes the Full HD size), then `npm run package`: it makes two files, `uhd_1920x1080` and `fhd_1280x720`.
+   Upload both in File Upload. If screens changed: `tools/make-ux-doc.ps1` (needs PowerPoint).
 3. In Seller Lounge use the **Modify** button of the file's row in File Upload, then update Service Info (version) and Test Info (document).
    LG clears the Self-check list when the version changes.
 
 ## Open
 - Wait for the LG review result
-- Full HD TVs: build, test and upload a 1280x720 package in the next update
+- Upload 1.0.3 with both packages after LG answers; the UX document must be remade for 1.0.3
 - LG account country should be Egypt (the site showed GB); search the name "Ellie" in the LG store and trademarks
 - Not tested: a real Xtream Codes login, My PC on a real TV, Ellie for PC behind the Windows firewall prompt
 - Ellie for PC is not code-signed. Arabic interface. Paid activation.

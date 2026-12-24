@@ -101,7 +101,7 @@
     while (sc && sc !== document.body && !sc.hasAttribute('data-scroll')) sc = sc.parentElement;
     if (!sc || sc === document.body) return;
     var er = el.getBoundingClientRect(), sr = sc.getBoundingClientRect();
-    var scale = sr.height / sc.clientHeight || 1;   // desktop preview scales the stage
+    var scale = sr.height / sc.clientHeight || 1;   // the stage may be scaled
     var margin = 40;
     if (er.top < sr.top + margin) sc.scrollTop -= (sr.top + margin - er.top) / scale;
     else if (er.bottom > sr.bottom - margin) sc.scrollTop += (er.bottom - sr.bottom + margin) / scale;

@@ -7,10 +7,11 @@
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+  <!-- Outside #stage: LG wants the video to fill the window, without any CSS transform on it. -->
+  <video id="video" preload="auto"></video>
   <div id="stage">
     <div id="screens"></div>
     <div id="player" class="hidden">
-      <video id="video" preload="auto"></video>
       <div id="player-spinner" class="spinner hidden"></div>
       <div id="player-subs" class="hidden" dir="auto"></div>
       <div id="osd" class="osd hidden"></div>
