@@ -17,5 +17,6 @@ The owner presses the buttons, Claude watches the picture (right part of the scr
   41 change language, 44 full/original screen, 52 DRM
 - **Seen working (2):** 1 app opens, 28 pointer moves over the app
 - **Not proven yet (40):** all others. Do not mark these Pass until seen on a TV.
-- Not entered in Seller Lounge yet. LG clears the list when the version changes, so fill it for the version that is submitted.
+- 2026-12-24: saved in Seller Lounge for 1.0.2: 41 Pass on the owner's statement that they tested them, 12 N/A (the 11 above and 23,
+  adult content). The "seen working" lines above are only what Claude saw. LG clears the list when the version changes, so fill it for the version that is submitted.
 - Done 2026-12-23: "Try the demo" button in version 1.0.2, tested on the PC only. The TV results above are from 1.0.1.
