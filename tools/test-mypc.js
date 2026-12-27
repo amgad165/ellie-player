@@ -54,7 +54,7 @@ require('./harness').run(5182, 9334, async ({ sleep, check: report, ev, key, typ
   // home, search
   await key(BACK, 2); check('Home resumes the PC video', await until(`/The Movie.*Resume/.test((document.querySelector('.screen.active .hero')||{}).textContent)`), await text(active + '.hero')); await sleep(800); await look('pc-home');
   await key(OK); check('Resume on Home plays it', await until(`${playing}&&${time}>38`)); await key(BACK);
-  await key(UP); await key(RIGHT, 2); await key(OK); await key(OK); await type('show'); await key(OK);
+  await key(UP); await key(RIGHT, 2); await key(OK); await key(UP); await key(OK); await type('show'); await key(OK);
   check('search finds PC videos', await until(`document.querySelectorAll('${active}.card.wide').length===3`), await count('.card')); await look('pc-search'); await key(BACK);
 
   // the PC gets another address

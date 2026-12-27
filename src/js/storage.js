@@ -4,13 +4,18 @@
   var IPTV = window.IPTV;
   var PREFIX = 'iptvp.';
 
+  var mem = {};      // already parsed values: a poster grid asks for the history of every movie
+
   function read(key, fallback) {
+    if (mem[key] !== undefined) return mem[key];
     try {
       var v = localStorage.getItem(PREFIX + key);
-      return v === null ? fallback : JSON.parse(v);
+      if (v === null) return fallback;
+      return (mem[key] = JSON.parse(v));
     } catch (e) { return fallback; }
   }
   function write(key, value) {
+    mem[key] = value;
     try { localStorage.setItem(PREFIX + key, JSON.stringify(value)); }
     catch (e) { /* quota exceeded: drop silently, the app still works for this session */ }
   }
@@ -34,10 +39,13 @@
     },
     deleteProfile: function (id) {
       write('profiles', Store.profiles().filter(function (p) { return p.id !== id; }));
-      localStorage.removeItem(PREFIX + 'fav.' + id);
-      localStorage.removeItem(PREFIX + 'resume.' + id);
+      ['fav.', 'resume.', 'history.', 'watched.', 'view.', 'searches.', 'account.'].forEach(function (k) { delete mem[k + id]; localStorage.removeItem(PREFIX + k + id); });
+      IPTV.Cache.drop(id);
       if (Store.activeId() === id) Store.setActive(null);
     },
+    /* ---- last known account of a playlist, so the app can open before the provider has answered ---- */
+    account: function (id) { var a = read('account.' + id, null); if (a && a.expires) a.expires = new Date(a.expires); return a; },
+    setAccount: function (id, a) { write('account.' + id, a); },
     activeId: function () { return read('active', null); },
     setActive: function (id) { write('active', id); },
 
@@ -50,6 +58,7 @@
       var s = read('settings', {});
       return {
         liveFormat: s.liveFormat || 'm3u8',          // 'm3u8' or 'ts'
+        sort: s.sort || 'list', prefer4k: !!s.prefer4k,     // order of movies and series; last picked version
         subsOff: !!s.subsOff, subsLang: s.subsLang || '',   // last subtitle choice
         hideAdult: !Store.adultUnlocked
       };
@@ -77,22 +86,55 @@
     setResume: function (pid, key, data) {
       var all = Store.resumeAll(pid);
       if (data) all[key] = data; else delete all[key];
-      // keep the 60 most recent entries
+      // keep the most recent entries
       var keys = Object.keys(all).sort(function (a, b) { return all[b].ts - all[a].ts; });
-      keys.slice(60).forEach(function (k) { delete all[k]; });
+      keys.slice(150).forEach(function (k) { delete all[k]; });
       write('resume.' + pid, all);
     },
+    /** Newest first; of a series only the episode watched last. */
     continueWatching: function (pid) {
-      var all = Store.resumeAll(pid);
+      var all = Store.resumeAll(pid), shows = {};
       return Object.keys(all).map(function (k) { return all[k]; })
         .filter(function (r) { return Store.adultUnlocked || !r.item.adult; })
-        .sort(function (a, b) { return b.ts - a.ts; }).slice(0, 20);
+        .sort(function (a, b) { return b.ts - a.ts; })
+        .filter(function (r) { if (!r.ep) return true; if (shows[r.item.id]) return false; return (shows[r.item.id] = true); }).slice(0, 20);
+    },
+
+    /* ---- what was watched: newest first, one entry per movie, series or channel ---- */
+    history: function (pid, type) {
+      return read('history.' + pid, []).filter(function (x) { return (!type || x.item.type === type) && (Store.adultUnlocked || !x.item.adult); });
+    },
+    addHistory: function (pid, item, ep) {
+      var kept = { live: 0, other: 0 }, list = read('history.' + pid, []).filter(function (x) { return !(x.item.type === item.type && String(x.item.id) === String(item.id)); });
+      list.unshift({ ts: Date.now(), item: slim(item), ep: ep || null });
+      write('history.' + pid, list.filter(function (x) { var k = x.item.type === 'live' ? 'live' : 'other'; return ++kept[k] <= (k === 'live' ? 30 : 100); }));
+    },
+    clearHistory: function (pid) { ['history.', 'resume.', 'watched.', 'searches.'].forEach(function (k) { delete mem[k + pid]; localStorage.removeItem(PREFIX + k + pid); }); },
+
+    /* ---- watched to the end: key ('vod:1' or 'ep:7') -> time ---- */
+    isWatched: function (pid, key) { return !!read('watched.' + pid, {})[key]; },
+    setWatched: function (pid, key, on) {
+      var all = read('watched.' + pid, {});
+      if (on) all[key] = Math.floor(Date.now() / 1000); else delete all[key];
+      var keys = Object.keys(all);
+      if (keys.length > 3000) keys.sort(function (a, b) { return all[a] - all[b]; }).slice(0, 200).forEach(function (k) { delete all[k]; });
+      write('watched.' + pid, all);
+    },
+
+    /* ---- where the user was in Live TV, Movies and Series: {type: {cat, id, i}} ---- */
+    view: function (pid, type) { return read('view.' + pid, {})[type] || null; },
+    setView: function (pid, type, v) { var all = read('view.' + pid, {}); all[type] = v; write('view.' + pid, all); },
+
+    /* ---- recent searches ---- */
+    searches: function (pid) { return read('searches.' + pid, []); },
+    addSearch: function (pid, q) {
+      write('searches.' + pid, [q].concat(Store.searches(pid).filter(function (x) { return x.toLowerCase() !== q.toLowerCase(); })).slice(0, 8));
     }
   };
 
   /** Keep only what is needed to show/play an item later (localStorage is small). */
   function slim(item) {
-    return { type: item.type, id: item.id, name: item.name, img: item.img, cat: item.cat,
+    return { type: item.type, id: item.id, name: item.name, title: item.title, img: item.img, cat: item.cat, rating: item.rating,
       num: item.num, ext: item.ext, url: item.url, epg: item.epg, adult: item.adult };
   }
   Store.slim = slim;

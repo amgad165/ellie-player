@@ -4,15 +4,17 @@ A "bring your own playlist" IPTV player for LG TVs, similar to IPTV Smarters. Th
 Xtream Codes login (server, username, password) or the M3U link they got from their IPTV provider.
 The app then organizes Live TV, Movies and Series and plays them. **The app ships no content.**
 
-## Features (v1.0)
+## Features (v1.1)
 - Xtream Codes login (account status and expiry) and M3U playlists; several saved playlists
 - Live TV: categories, channel list, guide panel, favorites (yellow key); in the player: OK = channel list over the video, ▲▼ / CH+/- zapping, number keys
-- Movies: poster grid, details (plot, year, genre, rating), resume / play from start, favorites
+- Movies: poster grid, details (plot, year, genre, rating, cast), 4K / HD choice, resume / play from start, watched marks, favorites
 - Series: seasons → episodes, resume per episode, next-episode countdown, episode list in the player
-- Player: focusable controls, faster seeking while holding a key, audio/subtitle choice when the TV reports tracks,
-  automatic reconnect (dropped stream, frozen picture, no network) that continues at the same place, and error messages with a next step
+- Search while typing, with an English / Arabic keyboard: ignores word order, symbols and small typing mistakes; recent searches
+- Player: 10-second jumps, faster while holding a key; number keys jump to 0-90 %; Up opens "Go to" with a stop every few minutes; audio/subtitle choice when the TV reports tracks,
+  automatic reconnect for up to 5 minutes (last picture stays, continues at the same second), and error messages with a next step
 - My PC: videos from Windows PC folders through Ellie for PC (`pc/`): found on the network by itself, 6-digit pairing code, thumbnails, .srt/.vtt subtitles, resume
-- Home: last watched title, "Continue watching" and favorite channels; top menu on every main screen; search across channels, movies and series
+- Home: Continue watching, favorite and recent channels, new movies and series, top rated, recently watched
+- Lists are saved on the TV: the app opens at once and updates in the background; sections reopen where the user left them
 - Settings: live format (HLS `.m3u8` / MPEG-TS `.ts`, with automatic fallback), adult categories hidden until a parental PIN is entered
 - Remote: arrows/OK/BACK (461), media keys, and Magic Remote pointer (hover + click)
 - Runs on webOS 4.0+ (2018 TVs): plain ES2015, no build step, no dependencies in the app
@@ -25,7 +27,9 @@ src/            the packaged app (this folder becomes the .ipk)
   js/pc.js      finds, pairs with and reads the PC; js/pc-screens.js is its page
   js/nav.js     remote-control spatial navigation
   js/player.js  full-screen player and OSD
-  js/screens.js all screens
+  js/library.js lists saved on the TV, name clean-up, search
+  js/list.js    long lists and grids: draws only what is visible
+  js/home.js, js/search.js   Home and Search; js/screens.js has all other screens
   js/app.js     screen stack, key handling, login flow
   fonts/        Figtree (SIL Open Font License, see OFL.txt)
 pc/             Ellie for PC: Server.cs (library + HTTP server), Program.cs (window, tray), build.js
@@ -55,7 +59,8 @@ In the browser, API calls go through `/proxy` because of CORS. On the TV the app
 
 ## Store submission
 Everything for LG Seller Lounge is in `store/`; start with `store/SUBMISSION.md`.
-`node tools/screenshots.js` runs the main checks and remakes the store screenshots; `node tools/test-player.js` checks series, TV guide and errors.
+`npm test` runs every check, three at a time. `tools/screenshots.js`: main checks, and remakes the store screenshots; `test-player.js`: series, TV guide,
+errors; `test-smart.js`: search, saved lists, long lists; `test-watch.js`: "Go to", reconnecting, history.
 `npm run build-pc` builds `out/EllieForPC.exe` (uses the C# compiler that is part of Windows); check it with
 `node tools/test-pc.js` (program alone) and `node tools/test-mypc.js` (with the TV app). It is not code-signed yet.
 Branding: `src/js/config.js`, `src/appinfo.json`, `<title>` in `src/index.html`, `tools/make-icons.js`.

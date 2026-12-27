@@ -9,7 +9,7 @@ require('./harness').run(5183, 9335, async ({ PORT, sleep, check, ev, key, until
     var eps=[1,2,3].map(function(n){return {id:'e'+n,num:n,season:1,title:'Part '+n,duration:'00:24:10'}});
     var cats=[]; for(var c=0;c<12;c++) cats.push({id:'g'+c,name:'Category '+(c+1)});
     IPTV.App.source={ categories:function(){return Promise.resolve(cats)}, streams:function(k){return Promise.resolve(k==='live'?ch:k==='series'?[{type:'series',id:'s1',name:'Sample Series',cat:'g0',plot:'A sample story.'}]:[])},
-      shortEpg:function(){return Promise.resolve([{title:'Evening News',desc:'The main stories of the day.',start:new Date(t-9e5),end:new Date(t+9e5)},{title:'Weather',desc:'',start:new Date(t+9e5),end:new Date(t+12e5)}])},
+      forget:function(){}, shortEpg:function(){return Promise.resolve([{title:'Evening News',desc:'The main stories of the day.',start:new Date(t-9e5),end:new Date(t+9e5)},{title:'Weather',desc:'',start:new Date(t+9e5),end:new Date(t+12e5)}])},
       seriesInfo:function(it){return Promise.resolve({info:{plot:'A sample story.',genre:'Drama',year:'2024'},seasons:[{num:1,episodes:eps},{num:2,episodes:eps.map(function(e){return {id:'f'+e.num,num:e.num,season:2,title:e.title}})}]})},
       vodInfo:function(){return Promise.resolve({})}, episodeUrl:function(){return mp4}, streamUrl:function(it){return it.id==='c0'?'http://localhost:${PORT}/none.m3u8':mp4}, diagnose:function(){return Promise.resolve(window.acc)} };
   })()`);
@@ -28,6 +28,6 @@ require('./harness').run(5183, 9335, async ({ PORT, sleep, check, ev, key, until
   check('next episode is offered', await until(`/Next episode/.test(document.getElementById('player-card').textContent)`, 40000)); await look('next');
   check('next episode starts by itself', await until(`/episode 2/.test(document.getElementById('osd').textContent)&&${playing}`, 40000));
   await key(BACK); check('finished episode is not kept, app returns to the series', await ev(screenName) === 'details'); await key(BACK, 3);
-  await ev(`IPTV.App.source=window.realSource`);
+  await ev(`IPTV.App.source=window.realSource;1`);
   check('home after series', await ev(screenName) === 'home');
 });

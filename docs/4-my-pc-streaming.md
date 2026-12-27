@@ -1,6 +1,6 @@
 # My PC: watch videos from a Windows folder on the TV
 
-Part of the app (1.0.2 and 1.0.3). It needs the free program **Ellie for PC** on a Windows 10 or 11 PC.
+Part of the app (1.0.2 and newer). It needs the free program **Ellie for PC** on a Windows 10 or 11 PC.
 
 ## On the PC (once)
 1. Download it from https://amgad165.github.io/ellie/ or build it with `npm run build-pc` (`out/EllieForPC.exe`).

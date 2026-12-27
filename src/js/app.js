@@ -14,51 +14,62 @@
     source: null,
     account: null,
 
-    push: function (scr) {
+    push: function (scr, how) {
       var top = stack[stack.length - 1];
       if (top) { top.focusMemo = Nav.current; top.el.classList.remove('active'); }
       stack.push(scr);
       screensEl.appendChild(scr.el);
+      enter(scr, how || (top ? 'go-in' : 'go-tab'));
       show(scr, true);
     },
 
     back: function () {
       if (stack.length <= 1) { App.confirmExit(); return; }
-      var top = stack.pop();
-      if (top.el.parentNode) top.el.parentNode.removeChild(top.el);
+      drop(stack.pop());
+      enter(stack[stack.length - 1], 'go-back');
       show(stack[stack.length - 1], false);
     },
 
     /** Top menu: open a section directly above Home, so BACK always returns to Home. */
     go: function (tab) {
-      while (stack.length > 1) {
-        var t = stack.pop();
-        if (t.el.parentNode) t.el.parentNode.removeChild(t.el);
-      }
-      if (tab === 'home') { show(stack[0], false); return; }
+      while (stack.length > 1) drop(stack.pop());
+      if (tab === 'home') { enter(stack[0], 'go-tab'); show(stack[0], false); return; }
       var home = stack[0], memo = home.el.contains(Nav.current) && !Nav.current.classList.contains('nav-item') ? Nav.current : null;
-      App.push(tab === 'search' ? S.Search() : tab === 'settings' ? S.Settings() : tab === 'pc' ? S.MyPc() : S.Browse(tab));
+      App.push(tab === 'search' ? S.Search() : tab === 'settings' ? S.Settings() : tab === 'pc' ? S.MyPc() : S.Browse(tab), 'go-tab');
       home.focusMemo = memo;
     },
 
     /** Replace the whole stack with one screen. */
     reset: function (scr) {
       if (dialogState) closeDialog();
-      stack.forEach(function (s) { if (s.el.parentNode) s.el.parentNode.removeChild(s.el); });
+      stack.forEach(drop);
       stack = [];
       Nav.memory = {};
       App.push(scr);
     },
 
     login: function (profile, isNew) {
-      var src = IPTV.createSource(profile);
-      u.withLoader('Connecting…', src.login()).then(function (account) {
+      var src = IPTV.createSource(profile), known = !isNew && profile.id && Store.account(profile.id);
+      function open(account) {
         if (isNew) profile = Store.saveProfile(profile);
-        Store.setActive(profile.id);
-        App.profile = profile; App.source = src; App.account = account;
+        Store.setActive(profile.id); Store.setAccount(profile.id, account);
+        App.profile = profile; App.account = account;
+        App.useSource(src, isNew);
         App.reset(S.Home());
         if (profile.type === 'pc') App.go('pc');
-      }, function (e) {
+      }
+      if (known && profile.type !== 'pc') {
+        // Used before: open at once with the saved lists and ask the provider meanwhile.
+        open(known);
+        if (src.diagnose) setTimeout(function () {
+          src.diagnose().then(function (a) { if (App.source === src) { App.account = a; Store.setAccount(profile.id, a); } }, function (e) {
+            if (App.source !== src) return;
+            if (Player.isOpen() || dialogState) u.toast(u.errText(e), 6000); else App.dialog({ title: 'Your provider reports a problem', text: u.errText(e), buttons: [{ label: 'OK' }] });
+          });
+        }, 1000);
+        return;
+      }
+      u.withLoader('Connecting…', src.login()).then(open, function (e) {
         App.dialog({ title: 'Could not connect', text: u.errText(e), buttons: [
           { label: 'Try again', action: function () { App.login(profile, isNew); } }, { label: 'Close' }] });
       });
@@ -66,11 +77,24 @@
 
     logout: function () {
       Store.setActive(null);
-      App.profile = App.source = App.account = null;
+      if (App.lib) App.lib.close();
+      App.profile = App.source = App.account = App.lib = null;
       App.reset(S.Profiles());
     },
 
-    reloadSource: function () { if (App.profile) App.source = IPTV.createSource(App.profile); },
+    /** fresh: download the lists again instead of using the saved ones. */
+    useSource: function (src, fresh) {
+      if (App.lib) App.lib.close();
+      App.source = src;
+      var lib = App.lib = new IPTV.Library(src, App.profile.type === 'pc' ? null : App.profile.id, fresh);
+      lib.onChange = function (type) { var top = stack[stack.length - 1]; if (top && top.onData) top.onData(type); };
+      if (App.profile.type !== 'pc') lib.timer = setTimeout(function () { lib.refresh(); }, 4000);
+    },
+    reloadSource: function () {
+      if (!App.profile) return;
+      App.useSource(IPTV.createSource(App.profile), true);
+      u.withLoader('Loading your playlist…', App.lib.get('vod')).then(function () { u.toast('Playlist is up to date'); }, function (e) { u.toast(u.errText(e)); });
+    },
 
     /** Modal dialog with buttons [{label, action}]. */
     dialog: function (opts) {
@@ -106,6 +130,18 @@
       if (st.prevFocus && document.body.contains(st.prevFocus)) Nav.focus(st.prevFocus);
       else Nav.focusFirst();
     }
+  }
+
+  function drop(scr) {
+    if (scr.onLeave) scr.onLeave();
+    if (scr.el.parentNode) scr.el.parentNode.removeChild(scr.el);
+  }
+  /** Short entrance movement; the class goes away so it does not run again when the screen comes back. */
+  function enter(scr, how) {
+    var c = scr.el.classList;
+    c.remove('go-in', 'go-back', 'go-tab'); c.add(how);
+    clearTimeout(scr.enterTimer);
+    scr.enterTimer = setTimeout(function () { c.remove(how); }, 400);
   }
 
   function show(scr, first) {
@@ -155,7 +191,7 @@
       if (code === KEY.BACK || code === KEY.ESC || code === 8) { closeDialog(); e.preventDefault(); return; }
     } else {
       var top = stack[stack.length - 1];
-      if (top && top.onKey && top.onKey(code)) { e.preventDefault(); return; }
+      if (top && top.onKey && top.onKey(code, e)) { e.preventDefault(); return; }
       if (code === KEY.BACK || code === KEY.ESC || code === 8) {
         e.preventDefault();
         if (!(top && top.onBack && top.onBack())) App.back();
@@ -169,6 +205,10 @@
       case KEY.UP: Nav.move('up'); break;
       case KEY.DOWN: Nav.move('down'); break;
       case KEY.ENTER: Nav.select(); break;
+      case KEY.CH_UP: case KEY.CH_DOWN:
+        var list = IPTV.List.of(Nav.current);
+        if (list) list.page(code === KEY.CH_UP ? -1 : 1);
+        break;
       default: return;
     }
     e.preventDefault();
@@ -178,16 +218,18 @@
 
   /* Magic Remote wheel scrolls the list under the pointer. */
   function onWheel(e) {
-    var sc = e.target.closest && e.target.closest('[data-scroll]');
-    if (sc) sc.scrollTop += e.deltaY > 0 ? 200 : -200;
+    var step = e.deltaY > 0 ? 1 : -1, sc = e.target.closest && e.target.closest('[data-scroll]');
+    for (var x = e.target; x; x = x.parentElement) if (x._wheel) { x._wheel(step); return; }
+    if (sc && sc._list) sc._list.wheel(step);
+    else if (sc) sc.scrollTop += e.deltaY > 0 ? 200 : -200;
   }
 
   /* Magic Remote pointer: hovering focuses, clicking selects. */
   function onPointer(e) {
     var el = e.target.closest && e.target.closest('.focusable');
     if (!el || !Nav.root || !Nav.root.contains(el)) return;
-    if (e.type === 'mouseover') Nav.focus(el);
-    else if (e.type === 'click') { Nav.focus(el); Nav.select(); }
+    if (e.type === 'mouseover') { if (el !== Nav.current) Nav.focus(el, true); }
+    else if (e.type === 'click') { Nav.focus(el, true); Nav.select(); }
   }
 
   /* Fit the 1920x1080 stage into the window: 1280x720 on Full HD TVs, any size in a desktop browser. */

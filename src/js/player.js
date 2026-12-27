@@ -7,8 +7,9 @@
  *   source    content source (api.js)
  *   profileId for saving resume points
  *   series    series item (episodes only, for "continue watching")
+ *   after     first episode of the next season (episodes only, for "continue watching")
  *   startAt   seconds to start from (vod/episode)
- *   onClose   callback when the user leaves the player
+ *   onClose   callback(entry that was playing last) when the user leaves the player
  *
  * What is on top of the video, one at a time: card (error / next episode) > panel (channel, episode
  * or track list) > OSD (info bar). While something is wrong a small status line is shown at the top.
@@ -21,11 +22,12 @@
     PLAY: 415, PAUSE: 19, PLAYPAUSE: 10252, STOP: 413, FF: 417, RW: 412, CH_UP: 33, CH_DOWN: 34 };
 
   var EPISODE = /s\d{1,2}\s*\.?e\d{1,3}|\bep?(isode)?\.?\s*\d+|\b\d{1,2}x\d{1,3}\b/i;   // file names of a series: offer the next one
-  var RETRY_DELAYS = [1, 2, 4, 8, 10, 10];   // seconds between reconnect attempts
-  var STALL_START = 25, STALL_PLAYING = 15;  // seconds without progress before we reconnect
+  var RETRY_DELAYS = [1, 2, 3, 5, 8, 10];    // seconds between reconnect attempts; the last one repeats
+  var GIVE_UP = 300000;                      // a broken connection is repaired for five minutes
+  var STALL_START = 25, STALL_PLAYING = 15, STALL_MAX = 60;  // seconds without progress before we reconnect
   var PANEL_ROWS = 10, NEXT_EPISODE_SECONDS = 8;
 
-  var video, playerEl, osdEl, spinner, statusEl, panelEl, cardEl, subsEl;
+  var video, freezeEl, playerEl, osdEl, spinner, statusEl, panelEl, cardEl, subsEl;
   var o = null;            // current options
   var osdTimer = null, saveTimer = null, seekTimer = null, numTimer = null, tickTimer = null, zapTimer = null, retryTimer = null;
   var pendingSeek = null;  // target time while the user is pressing left/right
@@ -33,17 +35,20 @@
   var numBuffer = '';
   var button = null;       // focused control of the info bar (data-act), or null = the timeline
   var panel = null, card = null;
+  var jump = null;         // "Go to" strip: {stops:[seconds], idx}
   var subs = { list: [], on: -1, cues: [], timer: null };   // subtitle files next to a PC video
   // state of the current stream
   var st = {};
 
   function resetStream(startAt) {
     st = { started: false, triedAlt: false, attempt: 0, startPos: startAt || 0, lastPos: startAt || 0,
-      lastTime: -1, movedAt: Date.now(), goodSince: 0, userPaused: false, waitingNet: false, failed: false };
+      lastTime: -1, movedAt: Date.now(), goodSince: 0, userPaused: false, waitingNet: false, failed: false,
+      brokeAt: 0, checking: false, busy: false, buffer: 0, bufferAt: 0, logged: false };
   }
 
   function init() {
     video = document.getElementById('video');
+    freezeEl = document.getElementById('freeze');
     playerEl = document.getElementById('player');
     osdEl = document.getElementById('osd');
     spinner = document.getElementById('player-spinner');
@@ -70,6 +75,8 @@
       if (panel) { if (b && panel.idx !== Number(b.getAttribute('data-i'))) { panel.idx = Number(b.getAttribute('data-i')); renderPanel(); } return; }
       if (card) { if (b && card.idx !== Number(b.getAttribute('data-i'))) { card.idx = Number(b.getAttribute('data-i')); renderCard(); } return; }
       if (!osdVisible()) showOsd(); else keepOsd();
+      var line = closest(e.target, '.progress');     // the time under the pointer
+      if (line && isFinite(video.duration)) { var r = line.getBoundingClientRect(); bubble(video.duration * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); } else bubble(null);
     });
     playerEl.addEventListener('wheel', function (e) {
       if (panel) { panel.top += e.deltaY > 0 ? 3 : -3; clampPanel(); panel.idx = Math.max(panel.top, Math.min(panel.top + PANEL_ROWS - 1, panel.idx)); renderPanel(); }
@@ -79,6 +86,8 @@
       var b = closest(e.target, '[data-i]');
       if (panel) { if (b) { panel.idx = Number(b.getAttribute('data-i')); pickPanel(); } else if (!closest(e.target, '#player-panel')) closePanel(); return; }
       if (card) { if (b) pickCard(Number(b.getAttribute('data-i'))); return; }
+      var j = closest(e.target, '[data-jump]');
+      if (j) { jump.idx = Number(j.getAttribute('data-jump')); pickJump(); return; }
       var a = closest(e.target, '[data-act]');
       if (a) { act(a.getAttribute('data-act')); return; }
       var line = closest(e.target, '.progress');
@@ -110,7 +119,7 @@
   /* ---------------- loading a stream ---------------- */
   function load(startAt) {
     var entry = current();
-    resetStream(startAt);
+    resetStream(startAt); unfreeze(); jump = null;
     clearTimeout(retryTimer); retryTimer = null;
     clearTimeout(zapTimer); zapTimer = null;
     clearTimeout(seekTimer); pendingSeek = null;
@@ -121,8 +130,22 @@
     loadSubtitles(entry);
   }
 
+  /** Keep the last picture on the screen while the stream is opened again. A TV that does not allow this shows black, as before. */
+  function freeze() {
+    if (!st.started || o.kind === 'pc' && !video.videoWidth || !video.videoWidth || video.readyState < 2) return;
+    try {
+      var w = window.innerWidth, hh = window.innerHeight, s = Math.min(w / video.videoWidth, hh / video.videoHeight), vw = video.videoWidth * s, vh = video.videoHeight * s;
+      freezeEl.width = w; freezeEl.height = hh;
+      freezeEl.getContext('2d').drawImage(video, (w - vw) / 2, (hh - vh) / 2, vw, vh);
+      freezeEl.classList.remove('hidden');
+    } catch (e) { unfreeze(); }
+  }
+  function unfreeze() { if (freezeEl.classList.contains('hidden')) return; freezeEl.classList.add('hidden'); freezeEl.width = freezeEl.height = 1; }
+
   function attach() {
     var entry = current();
+    freeze();
+    st.buffer = 0; st.bufferAt = Date.now();
     st.movedAt = Date.now(); st.lastTime = -1;
     spin(true);
     video.src = o.kind === 'episode' ? o.source.episodeUrl(entry) : o.source.streamUrl(entry, st.triedAlt);
@@ -139,7 +162,7 @@
   function onPlaying() {
     if (!o || !video.getAttribute('src')) return;
     st.started = true; st.goodSince = Date.now(); st.movedAt = Date.now();
-    spin(false); setStatus('');
+    spin(false); setStatus(''); unfreeze();
     if (osdVisible()) showOsd();
   }
 
@@ -149,20 +172,28 @@
   function tick() {
     if (!o) return;
     if (card && card.seconds) { if (--card.seconds <= 0) pickCard(0); else renderCard(); return; }
-    if (card || document.hidden || retryTimer || zapTimer) return;
-    if (st.waitingNet) { if (navigator.onLine !== false) retryNow(); else if (Date.now() - st.movedAt > 60000) fail(); return; }
+    if (card || document.hidden || retryTimer || zapTimer || st.checking) return;
+    if (st.waitingNet) { if (navigator.onLine !== false) retryNow(); else if (Date.now() - st.movedAt > GIVE_UP) fail(); return; }
     if (st.userPaused || pendingSeek !== null) { st.movedAt = Date.now(); return; }
     var t = video.currentTime;
     if (t !== st.lastTime && video.readyState > 2) {
       st.lastTime = t; st.movedAt = Date.now();
       if (o.kind !== 'live' && t > 0) { st.lastPos = st.startPos = t; }
-      if (st.goodSince && Date.now() - st.goodSince > 10000) st.attempt = 0;
+      if (st.goodSince && Date.now() - st.goodSince > 10000) {
+        st.attempt = 0; st.brokeAt = 0; st.busy = false;
+        if (o.kind === 'live' && !st.logged) { st.logged = true; Store.addHistory(o.profileId, current()); }
+      }
       return;
     }
     var stuck = (Date.now() - st.movedAt) / 1000;
     if (stuck > 1.5) spin(true);
     if (stuck > 6 && st.started) setStatus(navigator.onLine === false ? 'No internet connection' : 'Slow connection. Buffering…');
-    if (stuck > (st.started ? STALL_PLAYING : STALL_START)) recover();
+    // Data still arriving means a slow connection, not a broken one: starting again would only lose what is there.
+    var end = 0;
+    try { if (video.buffered.length) end = video.buffered.end(video.buffered.length - 1); } catch (e) { /* not ready */ }
+    if (end > st.buffer + 0.1) { st.buffer = end; st.bufferAt = Date.now(); }
+    var quiet = (Date.now() - Math.max(st.movedAt, st.bufferAt)) / 1000;
+    if (quiet > (st.started ? STALL_PLAYING : STALL_START) || stuck > STALL_MAX) recover();
   }
 
   function onError() {
@@ -177,21 +208,35 @@
 
   /** The stream broke: connect again by itself, continuing a movie from the same second. */
   function recover() {
-    if (!o || retryTimer || card) return;
+    if (!o || retryTimer || card || st.checking) return;
     saveResume();
     if (navigator.onLine === false) {
       if (!st.waitingNet) { st.waitingNet = true; st.movedAt = Date.now(); }
       spin(true); setStatus('No internet connection. Playback continues when it is back.');
       return;
     }
-    var max = st.started ? RETRY_DELAYS.length : 2;
-    if (st.attempt >= max) { fail(); return; }
-    var wait = RETRY_DELAYS[st.attempt++];
+    if (!st.brokeAt) st.brokeAt = Date.now();
+    if (st.started ? Date.now() - st.brokeAt > GIVE_UP : st.attempt >= 2) { fail(); return; }
+    var wait = RETRY_DELAYS[Math.min(st.attempt++, RETRY_DELAYS.length - 1)], me = st;
     st.goodSince = 0;
-    spin(true);
-    setStatus(st.started ? 'Connection lost. Reconnecting…' : 'Trying again…');
-    retryTimer = setTimeout(function () { retryTimer = null; if (o) attach(); }, wait * 1000);
+    spin(!st.started);
+    setStatus(!st.started ? 'Trying again…' : st.busy ? 'Your subscription is in use on another device. Waiting for it…' : st.attempt < 4 ? 'Reconnecting…'
+      : o.kind === 'live' ? 'Still reconnecting. Playback starts again by itself.' : 'Still reconnecting. Your place is saved at ' + u.fmtTime(st.lastPos) + '.');
+    retryTimer = setTimeout(function () {
+      retryTimer = null;
+      if (!o || me !== st) return;
+      // The picture stays as long as the video is not touched, so first ask whether the server answers at all.
+      if (!st.started || st.attempt < 2 || !o.source.diagnose) { attach(); return; }
+      st.checking = true;
+      within(o.source.diagnose(), 8000).then(function (a) {
+        if (!o || me !== st) return;
+        st.checking = false;
+        st.busy = !!a && Number(a.maxConn) > 0 && Number(a.activeConn) >= Number(a.maxConn) && st.attempt > 2;
+        attach();
+      }, function () { if (o && me === st) { st.checking = false; recover(); } });
+    }, wait * 1000);
   }
+  function within(p, ms) { return new Promise(function (ok, no) { p.then(ok, no); setTimeout(function () { no(new Error('timeout')); }, ms); }); }
 
   function retryNow() {
     var started = st.started, pos = st.startPos;
@@ -206,7 +251,7 @@
   function fail() {
     var live = o.kind === 'live', entry = current(), me = o;
     st.failed = true; st.waitingNet = false;
-    stop(); setStatus(''); closePanel(); hideOsd();
+    stop(); unfreeze(); setStatus(''); closePanel(); hideOsd();
     var buttons = [{ label: 'Try again', action: retryNow }];
     if (live && o.list.length > 1) buttons.push({ label: 'Choose another channel', action: openChannels, keep: true });
     if (hasList() && o.index < o.list.length - 1) buttons.push({ label: o.kind === 'pc' ? 'Next video' : 'Next episode', action: function () { go(o.index + 1); } });
@@ -232,7 +277,7 @@
     if (!o || card) return;
     // A live channel never really ends, and a movie that ends long before its end was cut off.
     if (o.kind === 'live' || (isFinite(video.duration) && video.currentTime < video.duration - 60)) { recover(); return; }
-    Store.setResume(o.profileId, resumeKey(), null);
+    finished();
     var next = hasList() ? o.list[o.index + 1] : null;
     if (next && (o.kind === 'episode' || (EPISODE.test(next.name) && EPISODE.test(current().name)))) {
       hideOsd(); closePanel();
@@ -310,10 +355,26 @@
     });
   }
 
+  /** LEFT on live TV: back to the channels of before. */
+  function openRecent() {
+    var now = current(), list = Store.history(o.profileId, 'live').map(function (x) { return x.item; }).filter(function (c) { return String(c.id) !== String(now.id); });
+    if (!list.length) { showOsd(); return; }
+    openPanel({
+      title: 'Recent channels', count: list.length, idx: 0, now: -1,
+      row: function (i) { return [h('div.num', { text: list[i].num ? String(list[i].num) : '' }), u.channelLogo(list[i]), h('div.n', { text: list[i].name })]; },
+      pick: function (i) {
+        var at = o.list.findIndex(function (c) { return String(c.id) === String(list[i].id); });
+        if (at < 0) { o.list = [now].concat(list); at = i + 1; }     // from another category
+        go(at);
+      }
+    });
+  }
+
   function openEpisodes() {
     openPanel({
       title: o.kind === 'pc' ? 'Videos' : 'Season ' + current().season, count: o.list.length, idx: o.index, now: o.index,
-      row: function (i) { return o.kind === 'pc' ? [h('div.n', { text: o.list[i].name })] : [h('div.num', { text: String(o.list[i].num) }), h('div.n', { text: o.list[i].title })]; },
+      row: function (i) { return o.kind === 'pc' ? [h('div.n', { text: o.list[i].name })] : [h('div.num', { text: String(o.list[i].num) }), h('div.n', { text: o.list[i].title }),
+        Store.isWatched(o.profileId, 'ep:' + o.list[i].id) ? u.icon('check', 24) : null]; },
       pick: function (i) { if (i !== o.index) go(i); else showOsd(); }
     });
   }
@@ -415,9 +476,9 @@
     osdTimer = setTimeout(function () {
       if (!o) return;
       if (st.userPaused || !st.started || pendingSeek !== null) keepOsd(); else hideOsd();
-    }, button ? 8000 : 5000);
+    }, button || jump ? 8000 : 5000);
   }
-  function hideOsd() { osdEl.classList.add('hidden'); button = null; }
+  function hideOsd() { osdEl.classList.add('hidden'); button = null; jump = null; }
 
   function control(name, icon, size, main) {
     return h('div.ctl' + (main ? '.main' : '') + (button === name ? '.focused' : ''), { 'data-act': name }, [u.icon(icon, size)]);
@@ -445,22 +506,23 @@
       var fav = Store.isFav(o.profileId, entry);
       box.appendChild(h('div.live-bar', null, [
         pill('channels', 'Channels', 'list'), pill('fav', fav ? 'In favorites' : 'Favorite', 'star', fav),
-        h('div.hints', null, [h('b', { text: 'OK' }), 'Channel list', h('b.gap', { text: 'Up / Down' }), 'Change channel', h('span.yellow'), 'Favorite'])
+        h('div.hints', null, [h('b', { text: 'OK' }), 'Channel list', h('b.gap', { text: 'Up / Down' }), 'Change channel', h('b.gap', { text: 'Left' }), 'Recent', h('span.yellow'), 'Favorite'])
       ]));
       return;
     }
     var ep = o.kind === 'episode', many = hasList(), right = [];
-    box.appendChild(h('div.title', { text: ep && o.series ? o.series.name : entry.name || entry.title }));
+    box.appendChild(h('div.title', { text: ep && o.series ? o.series.name : entry.title || entry.name }));
     box.appendChild(h('div.sub', null, [
       h('span', { text: ep ? 'Season ' + entry.season + ', episode ' + entry.num + (entry.title ? ': ' + entry.title : '') : o.kind === 'pc' ? 'On ' + ((IPTV.PC.link() || {}).name || 'your PC') : '' }),
       h('span', { id: 'osd-ends' })]));
     box.appendChild(h('div.timeline', null, [h('span', { id: 'osd-pos' }),
-      h('div.progress' + (button ? '' : '.focused'), null, [h('div.fill', { id: 'osd-fill' }), h('div.knob', { id: 'osd-knob' })]), h('span', { id: 'osd-dur' })]));
+      h('div.progress' + (button || jump ? '' : '.focused'), null, [h('div.fill', { id: 'osd-fill' }), h('div.mark.hidden', { id: 'osd-mark' }), h('div.knob', { id: 'osd-knob' }), h('div.bubble.hidden', { id: 'osd-bubble' })]), h('span', { id: 'osd-dur' })]));
+    if (jump) { box.appendChild(jumpStrip()); renderProgress(); placeJump(); return; }
     if (many) right.push(pill('episodes', ep ? 'Episodes' : 'Videos', 'list'));
     if (tracks('audio').length > 1) right.push(pill('audio', 'Audio'));
     if (subs.list.length || tracks('text').length) right.push(pill('subtitles', 'Subtitles'));
     box.appendChild(h('div.controls', null, [
-      h('div.side', null, [pill('restart', 'From start', 'rewind')]),
+      h('div.side', null, [pill('restart', 'From start', 'rewind'), isFinite(video.duration) && video.duration > 120 ? pill('jump', 'Go to', 'clock') : null]),
       many ? control('prev', 'prev', 36) : null,
       control('rewind', 'back10', 44),
       control('toggle', st.userPaused ? 'play' : 'pause', 48, true),
@@ -481,9 +543,58 @@
     var pct = (ok ? Math.min(100, pos / dur * 100) : 0) + '%';
     fill.style.width = pct;
     document.getElementById('osd-knob').style.left = pct;
+    bubble(pendingSeek !== null && !jump ? pos : null, st.seekFrom);
     document.getElementById('osd-pos').textContent = u.fmtTime(pos);
     document.getElementById('osd-dur').textContent = ok ? u.fmtTime(dur) : '';
     document.getElementById('osd-ends').textContent = ok ? 'Ends at ' + u.fmtClock(new Date(Date.now() + (dur - pos) * 1000)) : '';
+  }
+
+  /** Large time above the timeline while seeking or pointing. */
+  function bubble(t, from) {
+    var b = document.getElementById('osd-bubble');
+    if (!b) return;
+    b.classList.toggle('hidden', t === null);
+    if (t === null) return;
+    var d = from === undefined ? 0 : Math.round(t - from);
+    b.style.left = Math.max(5, Math.min(95, t / video.duration * 100)) + '%';
+    b.textContent = u.fmtTime(t);
+    if (d) b.appendChild(h('span', { text: (d > 0 ? '+' : '−') + u.fmtTime(Math.abs(d)) }));
+  }
+
+  /* ---------------- "Go to": a stop every few minutes ---------------- */
+  var STOP_W = 172;
+  function openJump() {
+    var dur = video.duration;
+    if (!isFinite(dur) || dur < 120) { showOsd(); return; }
+    var step = dur < 1200 ? 60 : dur < 2700 ? 120 : dur > 14400 ? 600 : 300, stops = [], idx = 0;
+    for (var t = 0; t < dur - 20; t += step) { stops.push(t); if (t <= video.currentTime) idx = stops.length - 1; }
+    button = null; jump = { stops: stops, idx: idx };
+    showOsd();
+  }
+  function jumpStrip() {
+    var now = video.currentTime, at = -1;
+    jump.stops.forEach(function (t, i) { if (t <= now) at = i; });
+    return h('div.jump', null, [
+      h('div.jump-in', { id: 'osd-jump' }, jump.stops.map(function (t, i) { return h('div.stop' + (i === at ? '.here' : ''), { 'data-jump': String(i), text: t ? u.fmtTime(t) : 'Start' }); })),
+      h('div.hints', null, [h('b', { text: 'OK' }), 'Go to this time', h('b.gap', { text: '0 to 9' }), 'Jump to 0% to 90%'])]);
+  }
+  function placeJump() {
+    var strip = document.getElementById('osd-jump'), mark = document.getElementById('osd-mark');
+    if (!strip) return;
+    var shown = 10, first = Math.max(0, Math.min(jump.stops.length - shown, jump.idx - 4));
+    strip.style.transform = 'translate3d(' + -first * STOP_W + 'px,0,0)';
+    for (var i = 0; i < jump.stops.length; i++) strip.children[i].classList.toggle('focused', i === jump.idx);
+    mark.classList.remove('hidden');
+    mark.style.left = jump.stops[jump.idx] / video.duration * 100 + '%';
+    keepOsd();
+  }
+  function pickJump() { var t = jump.stops[jump.idx]; jump = null; seekTo(t, 0); }
+  function jumpKey(code) {
+    if (code === KEY.LEFT || code === KEY.RIGHT) { jump.idx = Math.max(0, Math.min(jump.stops.length - 1, jump.idx + (code === KEY.LEFT ? -1 : 1))); placeJump(); return true; }
+    if (code === KEY.ENTER) { pickJump(); return true; }
+    if (code === KEY.UP || code === KEY.DOWN || code === KEY.BACK || code === KEY.ESC) { jump = null; showOsd(); return true; }
+    jump = null;
+    return false;
   }
 
   function loadEpg(entry) {
@@ -506,13 +617,27 @@
     if (!o || o.kind === 'live') return;
     var pos = video.currentTime || st.lastPos, dur = video.duration;
     if (!isFinite(dur) || dur <= 0 || pos < 30) return;
-    if (pos / dur > 0.95) { Store.setResume(o.profileId, resumeKey(), null); return; }
-    var e = current();
-    Store.setResume(o.profileId, resumeKey(), {
-      key: resumeKey(), pos: pos, dur: dur, ts: Date.now(), kind: o.kind,
-      item: o.kind === 'episode' ? Store.slim(o.series) : Store.slim(e),
-      ep: o.kind === 'episode' ? { id: e.id, num: e.num, season: e.season, title: e.title, ext: e.ext, url: e.url } : null
-    });
+    if (pos / dur > 0.95) { finished(); return; }
+    var r = record(current(), pos, dur);
+    Store.setResume(o.profileId, r.key, r);
+    Store.addHistory(o.profileId, r.item, r.ep);
+  }
+  function record(e, pos, dur) {
+    var ep = o.kind === 'episode';
+    return { key: (ep ? 'ep:' : 'vod:') + e.id, pos: pos, dur: dur, ts: Date.now(), kind: o.kind, item: Store.slim(ep ? o.series : e),
+      ep: ep ? { id: e.id, num: e.num, season: e.season, title: e.title, ext: e.ext, url: e.url } : null };
+  }
+  /** Watched to the end: remember that, and make the next episode the one to continue with. */
+  function finished() {
+    var r = record(current(), 0, 0);
+    Store.setResume(o.profileId, r.key, null);
+    Store.setWatched(o.profileId, r.key, true);
+    Store.addHistory(o.profileId, r.item, r.ep);
+    var next = o.kind === 'episode' && (o.list[o.index + 1] || o.after);
+    if (!next) return;
+    var n = record(next, 0, 0), had = Store.getResume(o.profileId, n.key);
+    if (had) { n.pos = had.pos; n.dur = had.dur; }
+    Store.setResume(o.profileId, n.key, n);
   }
 
   /* ---------------- controls ---------------- */
@@ -520,17 +645,21 @@
   /** Left/right: 10 seconds a press; holding the key jumps further each time. */
   function seekBy(delta) {
     if (!isFinite(video.duration)) return;
-    if (pendingSeek === null) { pendingSeek = video.currentTime; seekPresses = 0; }
+    if (pendingSeek === null) { pendingSeek = st.seekFrom = video.currentTime; seekPresses = 0; }
     seekPresses++;
     var boost = Math.abs(delta) > 10 ? 1 : seekPresses > 20 ? 12 : seekPresses > 12 ? 6 : seekPresses > 6 ? 3 : 1;
     seekTo(pendingSeek + delta * boost, 600);
-    var hit = osdEl.querySelector('[data-act=' + (delta < 0 ? 'rewind' : 'forward') + ']');
+    var hit = osdEl.querySelector('.hit');
+    if (hit) hit.classList.remove('hit');
+    hit = osdEl.querySelector('[data-act=' + (delta < 0 ? 'rewind' : 'forward') + ']');
     if (hit) hit.classList.add('hit');
   }
   function seekTo(t, wait) {
+    if (pendingSeek === null) st.seekFrom = video.currentTime;
     pendingSeek = Math.max(0, Math.min(video.duration - 2, t));
     st.startPos = pendingSeek;       // if the connection drops now, continue at the new place
-    showOsd();
+    // Holding the key repeats 30 times a second: only move the timeline then.
+    if (osdVisible() && document.getElementById('osd-fill') && !document.getElementById('osd-jump')) { renderProgress(); keepOsd(); } else showOsd();
     clearTimeout(seekTimer);
     seekTimer = setTimeout(function () {
       if (!o) return;
@@ -573,6 +702,7 @@
       case 'rewind': seekBy(-10); break;
       case 'forward': seekBy(10); break;
       case 'restart': seekTo(0, 0); break;
+      case 'jump': openJump(); break;
       case 'prev': zap(-1); break;
       case 'next': zap(1); break;
       case 'episodes': openEpisodes(); break;
@@ -651,12 +781,12 @@
       subs = { list: [], on: -1, cues: [], timer: null }; drawSubtitle();
       [osdTimer, seekTimer, zapTimer, retryTimer, numTimer].forEach(clearTimeout);
       zapTimer = retryTimer = null; pendingSeek = null; numBuffer = '';
-      stop();
+      stop(); unfreeze(); jump = null;
       playerEl.classList.add('hidden'); document.body.classList.remove('playing');
       closePanel(); closeCard(); hideOsd(); setStatus(''); spin(false);
-      var cb = o.onClose, idx = o.index;
+      var cb = o.onClose, entry = current();
       o = null;
-      if (cb) cb(idx);
+      if (cb) cb(entry);
     },
 
     /** Returns true when the key was handled. */
@@ -664,6 +794,7 @@
       if (!o) return false;
       if (panel && panelKey(code)) return true;
       if (!panel && card && cardKey(code)) return true;
+      if (jump && jumpKey(code)) return true;
       var live = o.kind === 'live';
       switch (code) {
         case KEY.BACK: case KEY.ESC: case KEY.STOP: Player.close(); return true;
@@ -674,17 +805,20 @@
         case KEY.RW: if (!live) seekBy(-60); return true;
         case KEY.FF: if (!live) seekBy(60); return true;
         case KEY.LEFT: case KEY.RIGHT:
-          if (live) showOsd();
+          if (live) { if (code === KEY.LEFT) openRecent(); else showOsd(); }
           else if (button && osdVisible()) moveButton(code === KEY.LEFT ? -1 : 1);
           else seekBy(code === KEY.LEFT ? -10 : 10);
           return true;
-        case KEY.UP: if (live) zap(1); else { button = null; showOsd(); } return true;
+        case KEY.UP: if (live) zap(1); else if (button) { button = null; showOsd(); } else openJump(); return true;
         case KEY.DOWN: if (live) zap(-1); else { button = button || 'toggle'; showOsd(); } return true;
         case KEY.CH_UP: zap(1); return true;
         case KEY.CH_DOWN: zap(-1); return true;
         case KEY.YELLOW: if (live) toggleFav(current()); return true;
       }
-      if (live && code >= 48 && code <= 57) typeDigit(String(code - 48));
+      if (code >= 48 && code <= 57) {
+        if (live) typeDigit(String(code - 48));
+        else if (isFinite(video.duration)) seekTo(video.duration * (code - 48) / 10, 500);    // 5 = the middle
+      }
       return true; // swallow everything else while playing
     }
   };

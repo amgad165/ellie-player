@@ -54,8 +54,14 @@
   /** Show url as the background of el once it has really loaded; until then (or if it fails) el keeps its ".fallback" child. */
   function picture(el, url) {
     if (!url || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return;
-    var i = new Image();
-    i.onload = function () { el.style.backgroundColor = ''; bgImage(el, url); el.classList.add('has-img'); };
+    var i = new Image(), pic = document.createElement('div');
+    pic.className = 'pic';
+    i.onload = function () {
+      el.style.backgroundColor = ''; bgImage(pic, url);
+      el.insertBefore(pic, el.firstChild);
+      void pic.offsetWidth;               // start the fade from the beginning
+      el.classList.add('has-img');
+    };
     i.src = url;
   }
 
@@ -64,6 +70,10 @@
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+    space: '<path d="M4 10v5h16v-5"/>',
+    erase: '<path d="M9 6h11v12H9l-5-6z"/><path d="M12 10l4 4M16 10l-4 4"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     rewind: '<path d="M4 5v5h5"/><path d="M4.6 10a8 8 0 1 1-.4 4.5"/>',
@@ -95,9 +105,9 @@
     var w = String(name || '').replace(/\[[^\]]*\]|\([^)]*\)|\|[^|]*\|/g, ' ').match(/[^\s\-|:._,#*]+/g) || ['?'];
     return (w[0].charAt(0) + (w[1] ? w[1].charAt(0) : '')).toUpperCase();
   }
-  function channelLogo(item) {
+  function channelLogo(item, lazy) {
     var el = h('div.chlogo', { style: { backgroundColor: colorFor(item.name) } }, [h('span.fallback', { text: initials(item.name) })]);
-    picture(el, item.img);
+    if (lazy) el._load = function () { picture(el, item.img); }; else picture(el, item.img);
     return el;
   }
 

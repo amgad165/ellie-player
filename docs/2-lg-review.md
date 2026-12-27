@@ -2,7 +2,7 @@
 
 ## What was submitted
 - Ellie Player **1.0.2**, on **2026-12-24**, for **4K TVs in Egypt only**. App id `com.ellieplayer.app`, seller AmgadTech.
-- Full HD TVs are not included. **1.0.3** adds them; it is ready in this repository but not uploaded.
+- Full HD TVs are not included. **1.1.0** adds them; it is ready in this repository but not uploaded.
 
 ## When LG replies
 LG's Seller Lounge FAQ says the review takes **2 to 3 weeks on average**, and longer when there are many requests.
@@ -22,23 +22,23 @@ While it is in review: keep the public repository `amgad165/ellie` online and un
 
 ## If approved
 1. Check that the app shows in the LG store on a 4K TV in Egypt.
-2. Send 1.0.3 with both packages (steps below).
+2. Send 1.1.0 with both packages (steps below).
 
 ## If rejected
 1. Read every reason in Seller Lounge (Defect Info).
-2. Fix **all** of them in 1.0.3 before sending it.
+2. Fix **all** of them in 1.1.0 before sending it.
    LG blocks the app for **three months** after five rejections in a row, or when the same problems are sent a third time.
 
-## Send 1.0.3
+## Send 1.1.0
 1. `npm test`, then `npm run package`. It makes two files in `out/`:
-   - `com.ellieplayer.app_1.0.3_uhd_1920x1080.ipk` for 4K TVs
-   - `com.ellieplayer.app_1.0.3_fhd_1280x720.ipk` for Full HD TVs
-2. Remake the UX document for 1.0.3: `tools/make-ux-doc.ps1` (needs PowerPoint).
-3. In Seller Lounge: File Upload (**Modify** for the 4K file, add the Full HD file), Service Info (version 1.0.3), Test Info (new document).
+   - `com.ellieplayer.app_1.1.0_uhd_1920x1080.ipk` for 4K TVs
+   - `com.ellieplayer.app_1.1.0_fhd_1280x720.ipk` for Full HD TVs
+2. Remake the UX document for 1.1.0: `tools/make-ux-doc.ps1` (needs PowerPoint).
+3. In Seller Lounge: File Upload (**Modify** for the 4K file, add the Full HD file), Service Info (version 1.1.0), Test Info (new document).
 4. Fill the Self-check list again; LG clears it when the version changes. Use real TV results, not the **All Pass** button.
    - N/A in 1.0.2: 4, 18, 19, 23, 24, 25, 34, 35, 39, 41, 44, 52
    - Number 23 (adult content): the app and the demo contain none, so N/A was chosen. The app does have a **parental PIN** for adult categories
-     in the user's own playlist (Settings). If LG asks, describe the PIN. Decide again for 1.0.3 whether Pass with a comment fits better.
+     in the user's own playlist (Settings). If LG asks, describe the PIN. Decide again for 1.1.0 whether Pass with a comment fits better.
 5. SUBMIT, agree to the terms, CONFIRM, then **OK** on "Do you want to request QA?". Do this in normal Chrome or Edge: Claude's browser panel
    always answers No to that question.
 

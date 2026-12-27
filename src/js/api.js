@@ -57,6 +57,7 @@
   }
 
   function arr(x) { return Array.isArray(x) ? x : (x && typeof x === 'object' ? Object.keys(x).map(function (k) { return x[k]; }) : []); }
+  function quality(v) { var w = (v && Number(v.width)) || 0; return w > 2600 ? '4K' : w > 1700 ? 'Full HD' : w > 1200 ? 'HD' : ''; }
   function num(x) { var n = parseFloat(x); return isFinite(n) ? n : null; }
 
   /* ===================== Xtream Codes ===================== */
@@ -109,10 +110,10 @@
         return arr(d).map(function (s) {
           if (type === 'series') {
             return { type: 'series', id: s.series_id, name: s.name || '', img: s.cover, cat: String(s.category_id),
-              rating: num(s.rating), year: s.releaseDate || s.release_date, plot: s.plot };
+              rating: num(s.rating), year: String(s.releaseDate || s.release_date || '').slice(0, 4), added: Number(s.last_modified) || 0 };
           }
           return { type: type, id: s.stream_id, name: s.name || '', img: s.stream_icon, cat: String(s.category_id),
-            num: s.num, rating: num(s.rating), ext: s.container_extension, epg: s.epg_channel_id };
+            num: s.num, rating: num(s.rating), ext: s.container_extension, epg: s.epg_channel_id, added: type === 'vod' ? Number(s.added) || 0 : 0 };
         });
       });
       this.cache[key].catch(function () { delete self.cache[key]; });
@@ -120,13 +121,16 @@
     return this.cache[key];
   };
 
+  /** Drop a raw list: library.js keeps the prepared one. */
+  Xtream.prototype.forget = function (type) { delete this.cache['str.' + type]; delete this.cache['cat.' + type]; };
+
   Xtream.prototype.vodInfo = function (item) {
     return this.api('get_vod_info', { vod_id: item.id }).then(function (d) {
       var i = (d && d.info) || {}, m = (d && d.movie_data) || {};
       var bd = Array.isArray(i.backdrop_path) ? i.backdrop_path[0] : i.backdrop_path;
       return { plot: i.plot || i.description || '', genre: i.genre || '', year: i.releasedate || i.release_date || '',
         rating: num(i.rating), duration: i.duration || '', cover: i.movie_image || i.cover_big || item.img,
-        backdrop: bd, ext: m.container_extension || item.ext || 'mp4', director: i.director, cast: i.cast || i.actors };
+        backdrop: bd, ext: m.container_extension || item.ext || 'mp4', director: i.director, cast: i.cast || i.actors, quality: quality(i.video) };
     });
   };
 

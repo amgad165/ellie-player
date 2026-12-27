@@ -44,8 +44,11 @@ Write the results in `store/tv-test-results.md`: date, TV model, webOS version, 
 
 - [ ] The app opens, and texts and pictures look right
 - [ ] **Try the demo** opens Home
-- [ ] A movie plays with picture and sound, **fills the whole screen**, and the buttons show on top of it (the video layer is new in 1.0.3)
+- [ ] A movie plays with picture and sound, **fills the whole screen**, and the buttons show on top of it (the video layer is new since 1.0.2)
 - [ ] Pause, forward, back, Resume, and play again to the end
+- [ ] In a movie: Up opens "Go to"; number 5 jumps to the middle; pull out the network cable for 20 seconds: it continues by itself
+- [ ] Scrolling through all movies and moving between screens is smooth; the second start opens Home quickly
+- [ ] Search with the English and Arabic keyboard; Continue watching opens at the right time
 - [ ] A live channel plays; changing channel with Up/Down works
 - [ ] BACK leaves the video, and no picture stays behind the menus
 - [ ] Remote: arrows, OK, BACK, HOME, yellow key, number keys; Magic Remote pointer and wheel

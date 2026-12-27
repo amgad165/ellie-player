@@ -1,17 +1,17 @@
 {
   "name": "iptv-player",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "private": true,
   "description": "Bring-your-own-playlist IPTV player for LG webOS TVs (Xtream Codes + M3U).",
   "scripts": {
     "dev": "node tools/dev-server.js",
     "icons": "node tools/make-icons.js",
     "build-pc": "node pc/build.js",
-    "test": "node tools/screenshots.js && node tools/test-player.js && npm run test-fhd && node pc/build.js && node tools/test-pc.js && node tools/test-mypc.js",
-    "test-fhd": "node tools/screenshots.js 1280x720 && node tools/test-player.js 1280x720",
+    "test": "node tools/test-all.js",
+    "test-fhd": "node tools/test-all.js 1280x720",
     "package": "node tools/package.js",
-    "install-tv": "ares-install --device tv out/com.ellieplayer.app_1.0.3_uhd_1920x1080.ipk",
-    "install-tv-fhd": "ares-install --device tv out/com.ellieplayer.app_1.0.3_fhd_1280x720.ipk",
+    "install-tv": "ares-install --device tv out/com.ellieplayer.app_1.1.0_uhd_1920x1080.ipk",
+    "install-tv-fhd": "ares-install --device tv out/com.ellieplayer.app_1.1.0_fhd_1280x720.ipk",
     "launch-tv": "ares-launch --device tv com.ellieplayer.app",
     "inspect-tv": "ares-inspect --device tv --app com.ellieplayer.app --open"
   },

@@ -19,12 +19,12 @@ require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, sleep, check, cd
   check('playlist connects', await until(`${screenName}==='home'`), await ev(focus));
 
   // live TV
-  await key(OK); check('live list opens', await until(`document.querySelectorAll('${active}.row').length===2`));
+  await key(RIGHT); await key(OK); check('live list opens', await until(`document.querySelectorAll('${active}.row').length===2`));
   await key(RIGHT); check('channel panel follows focus', /Live test channel/.test(await ev(`document.querySelector('.guide').textContent`)));
   await key(405); check('yellow key adds a favorite', await count('.star.on') === 1);
   await key(OK); check('live channel plays', await until(playing));
   check('video fills the window without a transform', await ev(`(function(){var v=document.getElementById('video'),r=v.getBoundingClientRect();if(r.left||r.top||r.width!==innerWidth||r.height!==innerHeight)return false;for(var e=v;e;e=e.parentElement)if(getComputedStyle(e).transform!=='none')return false;return getComputedStyle(v).visibility==='visible'})()`));
-  await sleep(5500); check('info bar hides', await ev(`document.getElementById('osd').classList.contains('hidden')`));
+  check('info bar hides', await until(`document.getElementById('osd').classList.contains('hidden')`, 12000));
   await mouse('mouseMoved', 900, 500); await mouse('mouseMoved', 920, 520);
   check('pointer movement shows info bar', await ev(`!document.getElementById('osd').classList.contains('hidden')`));
   await key(OK); check('OK opens the channel list', await ev(`document.querySelectorAll('#player-panel .row').length===2`)); await look('panel');
@@ -33,7 +33,7 @@ require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, sleep, check, cd
   await key(BACK); check('BACK leaves the player', await ev(`!IPTV.Player.isOpen()`));
   await key(BACK, 2); check('BACK returns home', await ev(screenName) === 'home');
   check('video is hidden after playing', await ev(`getComputedStyle(document.getElementById('video')).visibility==='hidden'`));
-  check('favorite is on Home', await count('.ch-tile') === 1);
+  check('favorite is on Home', await count('[data-group=row-favs] .ch-tile') === 1);
 
   // movies, opened from the top menu
   await menu(2); check('menu opens Movies', await until(`document.querySelectorAll('${active}.card').length===4`)); await key(RIGHT);
@@ -63,10 +63,11 @@ require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, sleep, check, cd
 
   // search
   await menu(5); check('menu opens Search', await ev(screenName) === 'search');
-  await key(OK); await type('dream'); await key(OK); await sleep(2500);
-  check('search finds the movie', await count('.card') === 1);
-  await key(DOWN); check('DOWN reaches the result', /Elephants/.test(await ev(focus)), await ev(focus));
-  await shot('5-search'); await key(BACK); check('BACK from search returns home', await ev(screenName) === 'home');
+  await key(UP); await key(OK); await type('dream elefants'); await key(OK);
+  check('search forgives typing mistakes', await until(`document.querySelectorAll('${active}.card').length===1&&/elephants/.test(document.querySelector('.search-note').textContent)`), await ev(`document.querySelector('.search-note').textContent`));
+  await key(RIGHT, 6); check('RIGHT reaches the result', /Elephants/.test(await ev(focus)), await ev(focus));
+  await sleep(1500);
+  await shot('5-search'); await key(BACK, 2); check('BACK from search returns home', await ev(screenName) === 'home');
 
   // privacy policy, adult PIN
   await menu(6); check('menu opens Settings', await ev(screenName) === 'settings'); await shot('6-settings');

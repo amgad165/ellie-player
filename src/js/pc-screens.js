@@ -140,7 +140,7 @@
       function go(at) {
         UI.playPc(videos, i, at, function (last) {
           Array.prototype.forEach.call(itemsEl.querySelectorAll('.card'), progress);
-          var card = itemsEl.querySelectorAll('.card')[last];
+          var card = itemsEl.querySelectorAll('.card')[videos.findIndex(function (v) { return v.id === last.id; })];
           if (card) Nav.focus(card);
         });
       }

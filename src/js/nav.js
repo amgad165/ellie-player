@@ -14,18 +14,21 @@
 
     setRoot: function (root) { this.root = root; },
 
-    focus: function (el) {
+    /** byPointer: the mouse is already there, so the list must not move away under it. */
+    focus: function (el, byPointer) {
       // Ignore elements of a screen that was closed while its data was still loading.
       if (!el || (this.root && !this.root.contains(el))) return;
       if (this.current && this.current !== el) {
         this.current.classList.remove('focused');
         if (this.current.tagName === 'INPUT') this.current.blur();
       }
-      this.current = el;
+      this.current = el; this.byPointer = !!byPointer;
       el.classList.add('focused');
       var g = groupOf(el);
       if (g) this.memory[g.getAttribute('data-group')] = el;
-      scrollIntoView(el);
+      var list = IPTV.List.of(el), at = list ? list.indexOf(el) : -1;
+      if (at >= 0) { list.last = at; if (!byPointer) list.reveal(at); }
+      else if (!byPointer) scrollIntoView(el);
       if (el._onFocus) el._onFocus(el);
     },
 
@@ -47,6 +50,8 @@
     move: function (dir) {
       var cur = this.current;
       if (!cur || !document.body.contains(cur) || cur.offsetParent === null) { this.focusFirst(); return true; }
+      var mine = IPTV.List.of(cur);
+      if (mine && mine.move(dir)) return true;
       var r = cur.getBoundingClientRect();
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       var best = null, bestScore = Infinity;
@@ -73,6 +78,8 @@
       // Entering a different group: go back to the element we last used there.
       var gFrom = groupOf(cur), gTo = groupOf(best);
       if (gTo && gTo !== gFrom) {
+        var list = IPTV.List.of(best);
+        if (list && list.o.el === gTo) return list.focus(list.last);
         // The top menu is always entered on the current section.
         var remembered = gTo._entry || this.memory[gTo.getAttribute('data-group')];
         if (remembered && gTo.contains(remembered) && remembered.offsetParent !== null) best = remembered;

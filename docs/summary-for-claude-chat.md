@@ -7,7 +7,7 @@ videos from their Windows PC. It includes no channels. Egypt first; free now, a 
 
 **State**
 - Version 1.0.2 was sent to LG for review on 2026-12-24, for 4K TVs in Egypt. LG says 2 to 3 weeks on average (about January 7 to 14, 2027).
-- Version 1.0.3 is ready but not sent. It adds Full HD TVs and changes how the video is placed on the screen.
+- Version 1.1.0 is ready but not sent. It adds Full HD TVs, better search, Home rows, watch history, "Go to" inside a video and longer reconnecting.
 - Tests pass on the PC. Video and My PC were not yet confirmed on a real TV.
 - Code: private GitHub repository `amgad165/ellie-player`, details in `CLAUDE.md` and `docs/`. Website and demo list: public repository
   `amgad165/ellie`; do not change it during the review.
@@ -35,5 +35,5 @@ videos from their Windows PC. It includes no channels. Egypt first; free now, a 
 1. PC: download Ellie for PC from https://amgad165.github.io/ellie/, open it, allow **Private networks**, click **Add folder**.
 2. TV: Ellie Player > **My PC** > choose the computer > enter the 6-digit code. Both must be on the same network and the PC must stay on.
 
-**Next:** test 1.0.3 on my TV, fix problems, wait for LG. If LG rejects 1.0.2, fix every reason before sending again: five rejections in a
+**Next:** test 1.1.0 on my TV, fix problems, wait for LG. If LG rejects 1.0.2, fix every reason before sending again: five rejections in a
 row, or the same problems a third time, block the app for three months.
