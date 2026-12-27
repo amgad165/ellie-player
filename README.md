@@ -47,7 +47,7 @@ tools/          dev-only: dev server with CORS proxy, icon generator, test playl
 1. Install [Git](https://git-scm.com/download/win), [Node.js](https://nodejs.org) 22 or newer (LTS) and Google Chrome.
 2. `git clone https://github.com/amgad165/ellie-player` (private: sign in to GitHub when asked), then `cd ellie-player`.
 3. `npm install`, then `npm run dev` and open http://localhost:5180. `npm test` runs all checks (a few minutes, needs internet).
-4. `npm run package` makes the TV app (one file for 4K TVs, one for Full HD TVs) and `npm run build-pc` makes Ellie for PC; both go to `out/`, which is not in Git.
+4. `npm run package` makes the TV app (one file for 4K TVs, one for Full HD TVs) and `npm run build-pc` makes Ellie for PC; both go to `out/`, which is not in Git. The latest finished files are in `release/`.
 
 Current state, decisions and open work: `CLAUDE.md`.
 

@@ -33,7 +33,7 @@ Already cloned? Run `git pull`, then `npm install`.
 3. When LG replies, follow `docs/2-lg-review.md`.
 
 ## Not in Git
-- `out/` (the TV packages and EllieForPC.exe): make them with `npm run package` and `npm run build-pc`
+- `out/` (the TV packages and EllieForPC.exe): make them with `npm run package` and `npm run build-pc`; the latest finished files are in `release/`
 - Passwords and the owner's real IPTV login. Never commit them and never give them to LG
 
 ## For the agent
