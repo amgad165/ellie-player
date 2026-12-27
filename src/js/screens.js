@@ -2,10 +2,10 @@
  * App (app.js) keeps them in a stack: push() opens one, back() returns to the previous. */
 (function () {
   'use strict';
-  var IPTV = window.IPTV, u = IPTV.util, h = u.h, Store = IPTV.Store, Nav = IPTV.Nav;
+  var IPTV = window.IPTV, T = IPTV.t, u = IPTV.util, h = u.h, Store = IPTV.Store, Nav = IPTV.Nav;
   var App; // set in init
   var ADULT = /adult|xxx|porn|\+18|18\+|for adults/i;
-  var TYPE_LABEL = { live: 'Live TV', vod: 'Movies', series: 'Series', pc: 'My PC' };
+  var TYPE_LABEL = { live: T('Live TV'), vod: T('Movies'), series: T('Series'), pc: T('My PC') };
   var CHUNK = 60;
 
   function screen(name, children, cls) {
@@ -43,11 +43,11 @@
       if (id === tab) bar._entry = el;
       bar.appendChild(el);
     }
-    item('home', 'Home');
-    if (!App.profile || App.profile.type !== 'pc') { item('live', 'Live TV'); item('vod', 'Movies'); item('series', 'Series'); }
-    item('pc', 'My PC');
+    item('home', T('Home'));
+    if (!App.profile || App.profile.type !== 'pc') { item('live', T('Live TV')); item('vod', T('Movies')); item('series', T('Series')); }
+    item('pc', T('My PC'));
     bar.appendChild(h('div.space'));
-    item('search', u.icon('search', 34), 'Search'); item('settings', u.icon('settings', 34), 'Settings');
+    item('search', u.icon('search', 34), T('Search')); item('settings', u.icon('settings', 34), T('Settings'));
     bar.appendChild(h('div.clock', { text: u.fmtClock(new Date()) }));
     return bar;
   }
@@ -77,7 +77,7 @@
   function wideCard(item, onSelect, extra) { var c = posterCard(item, onSelect, extra); c.classList.add('wide'); return c; }
 
   function channelTile(item, onSelect, lazy) {
-    var logo = u.channelLogo(item, lazy), el = h('div.ch-tile', { focusable: true, onSelect: onSelect }, [logo, h('div.n', { text: item.name })]);
+    var logo = u.channelLogo(item, lazy), el = h('div.ch-tile', { focusable: true, onSelect: onSelect }, [logo, h('div.n', { dir: 'auto', text: item.name })]);
     el._load = logo._load;
     return el;
   }
@@ -106,7 +106,7 @@
     if (i.year) f.push(String(i.year).slice(0, 4));
     if (i.duration) f.push(u.fmtLength(i.duration));
     if (i.genre) f.push(i.genre);
-    if (Number(i.rating)) f.push('Rated ' + Number(i.rating).toFixed(1));
+    if (Number(i.rating)) f.push(T('Rated {0}', Number(i.rating).toFixed(1)));
     if (i.quality) f.push(i.quality);
     return f.filter(Boolean).join('  ·  ');
   }
@@ -117,19 +117,23 @@
 
   /** Play videos of the connected computer, first checking that it answers. */
   function playPc(videos, idx, startAt, onClose) {
-    u.withLoader('Connecting to your PC…', IPTV.PC.connect()).then(function () {
+    u.withLoader(T('Connecting to your PC…'), IPTV.PC.connect()).then(function () {
       IPTV.Player.open({ kind: 'pc', list: videos, index: idx, source: IPTV.PC.source, profileId: App.profile.id, startAt: startAt, onClose: onClose });
     }, function (e) {
-      App.dialog({ title: 'Your PC cannot be reached', text: u.errText(e), buttons: [{ label: 'Try again', action: function () { playPc(videos, idx, startAt, onClose); } }, { label: 'Close' }] });
+      App.dialog({ title: T('Your PC cannot be reached'), text: u.errText(e), buttons: [{ label: T('Try again'), action: function () { playPc(videos, idx, startAt, onClose); } }, { label: T('Close') }] });
     });
   }
+
+  /** The texts are put together at the start, so another language means starting again. */
+  function setLang(l) { if (l === IPTV.i18n.lang) return; Store.setSetting('lang', l); location.reload(); }
+  function langBtn() { return h('div.lang', { 'data-group': 'lang' }, [btn(IPTV.i18n.names[IPTV.rtl ? 'en' : 'ar'], function () { setLang(IPTV.rtl ? 'en' : 'ar'); })]); }
 
   /** Blue panel with the logo, left of the playlist forms. */
   function brandPanel() {
     var mark = h('div');
-    mark.innerHTML = '<svg width="164" height="204" viewBox="26 20 48 60" aria-hidden="true"><path d="M26 20h48v11H38v38h36v11H26z" fill="#fff"/><path d="M38 37l28 13-28 13z" fill="#6ff0c6"/></svg>';
+    mark.innerHTML = '<svg width="180" height="222" viewBox="94 74 204 252" aria-hidden="true"><path fill="#6ff0c6" d="M162 142L267.1 186.17A15 15 0 0 1 267.1 213.83L162 258Z"/><path fill="#ffffff" d="M94 110A36 36 0 0 1 130 74L270 74A28 28 0 0 1 298 102L298 102A28 28 0 0 1 270 130L178 130A16 16 0 0 0 162 146L162 254A16 16 0 0 0 178 270L270 270A28 28 0 0 1 298 298L298 298A28 28 0 0 1 270 326L130 326A36 36 0 0 1 94 290Z"/></svg>';
     return h('div.brand-panel', null, [h('div.in', null, [mark, h('div.t', { text: IPTV.config.name }),
-      h('div.s', { text: 'Your channels, movies and series in one place.' })])]);
+      h('div.s', { text: T('Your channels, movies and series in one place.') })])]);
   }
 
   function visibleCategories(cats) {
@@ -166,7 +170,8 @@
     return (text ? u.withLoader(text, l.get(type)) : l.get(type)).then(allowed);
   }
 
-  function minLeft(r) { return Math.max(1, Math.round((r.dur - r.pos) / 60)) + ' min left'; }
+  /** "1 h 13 min left" */
+  function minLeft(r) { return T('{0} left', u.fmtMinutes(Math.max(1, Math.round((r.dur - r.pos) / 60)))); }
 
   /** Continue a movie, PC video or episode from the history at the second where it stopped. */
   function resume(r, onClose) {
@@ -176,7 +181,7 @@
       IPTV.Player.open({ kind: 'vod', list: [r.item], index: 0, source: App.source, profileId: pid, startAt: r.pos, onClose: onClose });
       return;
     }
-    u.withLoader('Loading episode…', App.source.seriesInfo(r.item)).then(function (d) {
+    u.withLoader(T('Loading episode…'), App.source.seriesInfo(r.item)).then(function (d) {
       var s = d.seasons.filter(function (x) { return x.num === r.ep.season; })[0], after = s && d.seasons[d.seasons.indexOf(s) + 1];
       var idx = s ? s.episodes.findIndex(function (e) { return String(e.id) === String(r.ep.id); }) : -1;
       if (idx < 0) { App.push(Details(r.item)); return; }
@@ -250,20 +255,20 @@
     var list = h('div.scroll', { 'data-group': 'profiles', 'data-scroll': '1' });
     var actions = h('div.actions');
     var el = screen('profiles', [brandPanel(), h('div.panel', null, [
-      h('h1', { text: 'Your playlists' }),
-      h('div.lead', { text: 'Choose a playlist to watch. ' + IPTV.config.name + ' does not include or sell channels.' }),
+      h('h1', { text: T('Your playlists') }),
+      h('div.lead', { text: T('Choose a playlist to watch. {0} does not include or sell channels.', IPTV.config.name) }),
       h('div.profile-list', null, [list]), actions
-    ])]);
+    ]), langBtn()]);
 
     function render() {
       list.innerHTML = ''; actions.innerHTML = '';
       var profiles = Store.profiles();
       profiles.forEach(function (p) {
         list.appendChild(h('div.row', { focusable: true, onSelect: function () { App.login(p); } },
-          [h('div.n', { text: p.name }), h('div.k', { text: p.type === 'm3u' ? 'M3U link' : p.type === 'pc' ? 'Computer' : 'Xtream Codes' })]));
+          [h('div.n', { text: p.name }), h('div.k', { text: p.type === 'm3u' ? T('M3U link') : p.type === 'pc' ? T('Computer') : 'Xtream Codes' })]));
       });
-      actions.appendChild(btn('Add playlist', function () { App.push(EditProfile(null)); }, 'plus'));
-      if (profiles.length) actions.appendChild(btn('Edit or delete', function () { App.push(ManageProfiles()); }));
+      actions.appendChild(btn(T('Add playlist'), function () { App.push(EditProfile(null)); }, 'plus'));
+      if (profiles.length) actions.appendChild(btn(T('Edit or delete'), function () { App.push(ManageProfiles()); }));
     }
 
     return {
@@ -276,23 +281,23 @@
   function ManageProfiles() {
     var list = h('div.scroll', { 'data-scroll': '1' });
     var el = screen('manage', [brandPanel(), h('div.panel', null, [
-      h('h1', { text: 'Edit playlists' }),
-      h('div.lead', { text: 'Choose a playlist to edit or delete it.' }),
+      h('h1', { text: T('Edit playlists') }),
+      h('div.lead', { text: T('Choose a playlist to edit or delete it.') }),
       h('div.profile-list', null, [list]),
-      h('div.actions', null, [btn('Back', function () { App.back(); }, 'back')])
+      h('div.actions', null, [btn(T('Back'), function () { App.back(); }, 'back')])
     ])]);
     function render() {
       list.innerHTML = '';
       Store.profiles().forEach(function (p) {
         list.appendChild(h('div.row', { focusable: true, onSelect: function () {
-          App.dialog({ title: p.name, text: 'What do you want to do with this playlist?', buttons: [
-            { label: 'Edit', action: function () { App.push(EditProfile(p)); } },
-            { label: 'Delete', action: function () { Store.deleteProfile(p.id); render(); Nav.focusFirst(el); } },
-            { label: 'Cancel' }
+          App.dialog({ title: p.name, text: T('What do you want to do with this playlist?'), buttons: [
+            { label: T('Edit'), action: function () { App.push(EditProfile(p)); } },
+            { label: T('Delete'), action: function () { Store.deleteProfile(p.id); render(); Nav.focusFirst(el); } },
+            { label: T('Cancel') }
           ] });
         } }, [h('div.n', { text: p.name })]));
       });
-      if (!Store.profiles().length) list.appendChild(h('div.empty', { text: 'No playlists.' }));
+      if (!Store.profiles().length) list.appendChild(h('div.empty', { text: T('No playlists.') }));
     }
     return { name: 'manage', el: el, onShow: function () { render(); Nav.focusFirst(el); } };
   }
@@ -307,7 +312,7 @@
 
     function field(key, label, opts) {
       var input = h('input.focusable', { type: (opts && opts.type) || 'text', placeholder: (opts && opts.ph) || '',
-        autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+        autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', dir: key === 'name' ? null : 'ltr' });
       input.value = p[key] || '';
       inputs[key] = input;
       return h('div.field', null, [h('label', { text: label }), input]);
@@ -315,7 +320,7 @@
 
     function renderFields() {
       segments.innerHTML = '';
-      [['xtream', 'Xtream Codes'], ['m3u', 'M3U link'], ['pc', 'My PC']].slice(0, existing ? 2 : 3).forEach(function (t, i) {
+      [['xtream', 'Xtream Codes'], ['m3u', T('M3U link')], ['pc', T('My PC')]].slice(0, existing ? 2 : 3).forEach(function (t, i) {
         segments.appendChild(h('div.segment' + (p.type === t[0] ? '.selected' : ''), { focusable: true, text: t[1], onSelect: function () {
           collect(); p.type = t[0]; renderFields(); Nav.focus(segments.children[i]);
         } }));
@@ -323,22 +328,22 @@
       fieldsBox.innerHTML = '';
       inputs = {};
       var pcOnly = p.type === 'pc';
-      title.textContent = existing ? 'Edit playlist' : pcOnly ? 'Watch from your PC' : 'Add your playlist';
-      lead.textContent = pcOnly ? 'Play the videos stored on your own computer.' : 'Enter the details from your TV provider. ' + IPTV.config.name + ' does not include or sell channels.';
-      note.textContent = pcOnly ? 'Videos go straight from your PC to this TV and never leave your home network.' : "Your login stays on this TV and is sent only to your provider's server.";
-      if (saveBtn) saveBtn.textContent = pcOnly && !existing ? 'Continue' : 'Save and connect';
+      title.textContent = existing ? T('Edit playlist') : pcOnly ? T('Watch from your PC') : T('Add your playlist');
+      lead.textContent = pcOnly ? T('Play the videos stored on your own computer.') : T('Enter the details from your TV provider. {0} does not include or sell channels.', IPTV.config.name);
+      note.textContent = pcOnly ? T('Videos go straight from your PC to this TV and never leave your home network.') : T('Your login stays on this TV and is sent only to the server of your provider.');
+      if (saveBtn) saveBtn.textContent = pcOnly && !existing ? T('Continue') : T('Save and connect');
       if (demoBtn) demoBtn.classList.toggle('hidden', pcOnly);
       segments.classList.toggle('hidden', pcOnly && !!existing);
       if (pcOnly && !existing) {
-        fieldsBox.appendChild(h('div.pc-only', { text: 'You need the free program Ellie for PC on your Windows computer. The next page shows how to connect it. You do not need a playlist.' }));
+        fieldsBox.appendChild(h('div.pc-only', { text: T('You need the free program Ellie for PC on your Windows computer. The next page shows how to connect it. You do not need a playlist.') }));
         return;
       }
-      fieldsBox.appendChild(field('name', 'Playlist name', { ph: 'My playlist' }));
+      fieldsBox.appendChild(field('name', T('Playlist name'), { ph: T('My playlist') }));
       if (p.type === 'm3u') {
-        fieldsBox.appendChild(field('url', 'M3U link', { ph: 'http://example.com/get.php?username=...&type=m3u_plus' }));
+        fieldsBox.appendChild(field('url', T('M3U link'), { ph: 'http://example.com/get.php?username=...&type=m3u_plus' }));
       } else if (!pcOnly) {
-        fieldsBox.appendChild(field('server', 'Server address', { ph: 'http://server.com:8080' }));
-        fieldsBox.appendChild(h('div.pair', null, [field('username', 'Username'), field('password', 'Password', { type: 'password' })]));
+        fieldsBox.appendChild(field('server', T('Server address'), { ph: 'http://server.com:8080' }));
+        fieldsBox.appendChild(h('div.pair', null, [field('username', T('Username')), field('password', T('Password'), { type: 'password' })]));
       }
     }
 
@@ -348,11 +353,11 @@
       collect();
       if (p.type === 'pc') {
         if (!existing) p = Store.profiles().filter(function (x) { return x.type === 'pc'; })[0] || { type: 'pc' };   // one is enough
-        if (!p.name) p.name = 'My PC';
+        if (!p.name) p.name = T('My PC');
       }
-      if (p.type === 'm3u' && !p.url) return u.toast('Enter the M3U link');
-      if (p.type === 'xtream' && (!p.server || !p.username || !p.password)) return u.toast('Enter server, username and password');
-      if (!p.name) p.name = p.type === 'm3u' ? 'M3U playlist' : (p.username + ' @ ' + IPTV.normalizeServer(p.server).replace(/^https?:\/\//, ''));
+      if (p.type === 'm3u' && !p.url) return u.toast(T('Enter the M3U link'));
+      if (p.type === 'xtream' && (!p.server || !p.username || !p.password)) return u.toast(T('Enter server, username and password'));
+      if (!p.name) p.name = p.type === 'm3u' ? T('M3U playlist') : (p.username + ' @ ' + IPTV.normalizeServer(p.server).replace(/^https?:\/\//, ''));
       if (p.type === 'xtream') p.server = IPTV.normalizeServer(p.server);
       App.login(p, true);
     }
@@ -360,7 +365,7 @@
     /** Free test videos, so the app can be tried without a playlist. Pressed twice, it opens the same one. */
     function demo() {
       var url = IPTV.config.demo;
-      App.login(Store.profiles().filter(function (x) { return x.url === url; })[0] || { type: 'm3u', name: 'Demo', url: url }, true);
+      App.login(Store.profiles().filter(function (x) { return x.url === url; })[0] || { type: 'm3u', name: T('Demo'), url: url }, true);
     }
 
     renderFields();
@@ -368,13 +373,13 @@
       title, lead,
       segments, fieldsBox,
       actions = h('div.actions', { 'data-group': 'edit-actions' }, [
-        saveBtn = btn('Save and connect', save),
-        existing ? null : demoBtn = btn('Try the demo', demo),
-        btn('Cancel', function () { App.back(); }, null, 'quiet'),
-        btn('Privacy policy', function () { App.push(Privacy()); }, null, 'quiet')
+        saveBtn = btn(T('Save and connect'), save),
+        existing ? null : demoBtn = btn(T('Try the demo'), demo),
+        btn(T('Cancel'), function () { App.back(); }, null, 'quiet'),
+        btn(T('Privacy policy'), function () { App.push(Privacy()); }, null, 'quiet')
       ]),
       note
-    ])]);
+    ]), langBtn()]);
     actions._entry = saveBtn;   // DOWN from any field lands on the main button
     return { name: 'edit', el: el, onShow: function () { if (!Nav.current || !el.contains(Nav.current)) Nav.focusFirst(fieldsBox); } };
   }
@@ -386,24 +391,24 @@
     function draw(it, list) {
       el.innerHTML = '';
       el.appendChild(h('div.head', null, [u.channelLogo(it), h('div', null, [
-        h('div.t', { text: it.name }),
-        h('div.s', { text: [it.num ? 'Channel ' + it.num : '', catName(it.cat)].filter(Boolean).join(', ') })
+        h('div.t', { dir: 'auto', text: it.name }),
+        h('div.s', { text: [it.num ? T('Channel {0}', it.num) : '', catName(it.cat)].filter(Boolean).join(T(', ')) })
       ])]));
       if (!list) return;
       var g = u.splitEpg(list);
-      if (!g.now && !g.next.length) { el.appendChild(h('div.empty', { text: 'No TV guide for this channel.' })); return; }
+      if (!g.now && !g.next.length) { el.appendChild(h('div.empty', { text: T('No TV guide for this channel.') })); return; }
       if (g.now) {
-        el.appendChild(h('div.label.now', { text: 'On now' }));
-        el.appendChild(h('div.prog', { text: g.now.title }));
-        if (g.now.desc) el.appendChild(h('div.desc', { text: g.now.desc }));
+        el.appendChild(h('div.label.now', { text: T('On now') }));
+        el.appendChild(h('div.prog', { dir: 'auto', text: g.now.title }));
+        if (g.now.desc) el.appendChild(h('div.desc', { dir: 'auto', text: g.now.desc }));
         el.appendChild(h('div.track', null, [h('div', { style: { width: g.pct + '%' } })]));
         el.appendChild(h('div.times', null, [h('span', { text: u.fmtClock(g.now.start) }), h('span', { text: u.fmtClock(g.now.end) })]));
         if (g.next.length) el.appendChild(h('div.rule'));
       }
       if (g.next.length) {
-        el.appendChild(h('div.label', { text: 'Next' }));
+        el.appendChild(h('div.label', { text: T('Next') }));
         g.next.slice(0, 3).forEach(function (e) {
-          el.appendChild(h('div.nx', null, [h('span', { text: u.fmtClock(e.start) }), h('div', { text: e.title })]));
+          el.appendChild(h('div.nx', null, [h('span', { text: u.fmtClock(e.start) }), h('div', { dir: 'auto', text: e.title })]));
         });
       }
     }
@@ -430,7 +435,7 @@
   }
 
   /* ======================= Browse (categories + items) ======================= */
-  var SORTS = [['list', 'Provider order'], ['new', 'Newest first'], ['rating', 'Top rated'], ['az', 'A to Z']];
+  var SORTS = [['list', T('Provider order')], ['new', T('Newest first')], ['rating', T('Top rated')], ['az', T('A to Z')]];
 
   function sortItems(items, by) {
     if (by === 'list') return items;
@@ -445,7 +450,7 @@
       var i = options.findIndex(function (x) { return x[0] === value; });
       value = options[(i + 1) % options.length][0]; draw(); onChange(value);
     } });
-    function draw() { chip.textContent = 'Sort: ' + options.filter(function (x) { return x[0] === value; })[0][1]; }
+    function draw() { chip.textContent = T('Sort: {0}', options.filter(function (x) { return x[0] === value; })[0][1]); }
     draw();
     return chip;
   }
@@ -460,18 +465,19 @@
     var tools = isLive ? null : h('div.tools', { 'data-group': 'tools' }, [sortChip(SORTS, sort, function (v) { sort = v; Store.setSetting('sort', v); selectCat(selectedCat); })]);
     var el = screen('browse', [topNav(type), h('h1.page-title', { text: TYPE_LABEL[type] }), tools, catsEl, itemsEl,
       isLive ? guide.el : null,
-      isLive ? h('div.hints', null, [h('b', { text: 'OK' }), 'Watch', h('span.yellow'), 'Add or remove favorite', h('b.gap', { text: 'CH +/−' }), 'Page up or down']) : null
+      isLive ? h('div.hints', null, [h('b', { text: 'OK' }), T('Watch'), h('span.yellow'), T('Add or remove favorite'), h('b.gap', { text: 'CH +/−' }), T('Page up or down')]) : null
     ], isLive ? 'live' : '');
 
     function load() {
-      return ready(type, 'Loading ' + (isLive ? 'channels' : TYPE_LABEL[type].toLowerCase()) + '…').then(function (d) {
+      return ready(type, isLive ? T('Loading channels…') : type === 'vod' ? T('Loading movies…') : T('Loading series…')).then(function (d) {
         if (!el.parentNode) return;
         byCat = {}; all = IPTV.unique(d.items);
         d.items.forEach(function (it) { (byCat[it.cat] = byCat[it.cat] || []).push(it); });
         Object.keys(byCat).forEach(function (k) { byCat[k] = IPTV.unique(byCat[k]); });
-        d.cats.forEach(function (c) { catNames[c.id] = c.name; });
-        cats = [{ id: '__all', name: 'All' }, { id: '__fav', name: 'Favorites' }];
-        if (Store.history(pid, type).length) cats.push({ id: '__seen', name: isLive ? 'Recent channels' : 'Recently watched' });
+        catNames = isLive ? {} : IPTV.text.catNames(d.cats);        // in live TV the first half often names the source
+        if (isLive) d.cats.forEach(function (c) { catNames[c.id] = c.name; });
+        cats = [{ id: '__all', name: T('All') }, { id: '__fav', name: T('Favorites') }];
+        if (Store.history(pid, type).length) cats.push({ id: '__seen', name: isLive ? T('Recent channels') : T('Recently watched') });
         cats = cats.concat(d.cats.filter(function (c) { return byCat[c.id]; }));
         // back to where the user left this section
         var was = Store.view(pid, type), at = was ? cats.findIndex(function (c) { return c.id === was.cat; }) : -1;
@@ -491,7 +497,7 @@
         list.focus(i < 0 ? Math.min(was.i, shown.length - 1) : i, true);
       }, function (e) {
         if (!el.parentNode) return;   // user already left this screen
-        App.dialog({ title: 'Could not load ' + TYPE_LABEL[type], text: u.errText(e), buttons: [{ label: 'Try again', action: load }, { label: 'Back', action: function () { App.back(); } }] });
+        App.dialog({ title: T('Could not load {0}', TYPE_LABEL[type]), text: u.errText(e), buttons: [{ label: T('Try again'), action: load }, { label: T('Back'), action: function () { App.back(); } }] });
       });
     }
 
@@ -506,11 +512,12 @@
     function count(id) { return itemsFor(id).length; }
 
     function catRow(c) {
-      return h('div.cat' + (c.id === selectedCat ? '.selected' : ''), { focusable: true,
+      var name = catNames[c.id] || c.name;
+      return h('div.cat' + (c.id === selectedCat ? '.selected' : '') + (name.length > 17 ? '.long' : ''), { focusable: true,
         // Resting on a category already shows it; OK or RIGHT goes into it.
         onFocus: function () { clearTimeout(timer); if (c.id !== selectedCat) timer = setTimeout(function () { if (el.parentNode) selectCat(c.id); }, 260); },
         onSelect: function () { clearTimeout(timer); if (c.id !== selectedCat) selectCat(c.id); if (list) list.focus(0, true); }
-      }, [h('span.n', { text: c.name }), h('span.c', { text: String(count(c.id)) })]);
+      }, [h('span.n', { dir: 'auto', text: name }), h('span.c', { text: String(count(c.id)) })]);
     }
 
     function refreshCats() { if (catList) catList.redraw(); }
@@ -523,7 +530,7 @@
       shown = id === '__seen' || isLive ? itemsFor(id) : sortItems(itemsFor(id), sort);
       if (guide) { guide.clear(); if (shown.length) guide.show(shown[0]); }
       if (!shown.length) {
-        itemsEl.appendChild(h('div.empty', { text: id === '__fav' ? (isLive ? 'No favorites yet. Press the yellow button on a channel to add it.' : 'No favorites yet. Open a title and choose Favorite.') : 'Nothing here.' }));
+        itemsEl.appendChild(h('div.empty', { text: id === '__fav' ? (isLive ? T('No favorites yet. Press the yellow button on a channel to add it.') : T('No favorites yet. Open a title and choose Favorite.')) : T('Nothing here.') }));
         return;
       }
       list = isLive ? new IPTV.List({ el: itemsEl, items: shown, h: 90, margin: 90, pad: 40, render: liveRow })
@@ -539,17 +546,17 @@
     }
 
     function liveRow(it, idx) {
-      var fav = h('div.star', { focusable: true, 'aria-label': 'Favorite', onFocus: function () { guide.show(it); } });
+      var fav = h('div.star', { focusable: true, 'aria-label': T('Favorite'), onFocus: function () { guide.show(it); } });
       function draw(on) { fav.innerHTML = ''; fav.appendChild(u.icon('star', 28, on)); fav.classList.toggle('on', on); }
       draw(Store.isFav(pid, it));
       fav._onSelect = function () {
         var on = Store.toggleFav(pid, it);
         draw(on); refreshCats();
-        u.toast(on ? 'Added to favorites' : 'Removed from favorites', 1500);
+        u.toast(on ? T('Added to favorites') : T('Removed from favorites'), 1500);
       };
       var logo = u.channelLogo(it, true);
       var main = h('div.row', { focusable: true, onFocus: function () { guide.show(it); }, onSelect: function () { play(idx); } },
-        [h('div.num', { text: it.num ? String(it.num) : '' }), logo, h('div.n', { text: it.name })]);
+        [h('div.num', { text: it.num ? String(it.num) : '' }), logo, h('div.n', { dir: 'auto', text: it.name })]);
       main._fav = fav;
       var box = h('div.live-item', null, [main, fav]);
       box._load = logo._load;
@@ -626,7 +633,7 @@
         var on = !!marked();
         b.innerHTML = '';
         b.appendChild(u.icon('star', 28, on));
-        b.appendChild(document.createTextNode(on ? 'In favorites' : 'Favorite'));
+        b.appendChild(document.createTextNode(on ? T('In favorites') : T('Favorite')));
       }
       draw();
       b._onSelect = function () { Store.toggleFav(pid, marked() || item); draw(); };
@@ -655,12 +662,12 @@
       picks.innerHTML = '';
       if (versions.length < 2) return;
       var d = lib().peek('vod'), names = {}, used = {};
-      if (d) d.cats.forEach(function (c) { names[c.id] = c.name; });
-      function label(v) { return v.tags.join(', ') || 'Standard'; }
+      if (d) names = IPTV.text.catNames(d.cats);
+      function label(v) { return v.tags.map(function (x) { return T(x); }).join(T(', ')) || T('Standard'); }
       versions.forEach(function (v) { used[label(v)] = (used[label(v)] || 0) + 1; });
       var shown = {};
       versions.slice(0, 5).forEach(function (v, i) {
-        var name = used[label(v)] > 1 && names[v.cat] ? (v.tags.length ? label(v) + ', ' : '') + names[v.cat] : label(v);
+        var name = used[label(v)] > 1 && names[v.cat] ? (v.tags.length ? label(v) + T(', ') : '') + names[v.cat] : label(v);
         shown[name] = (shown[name] || 0) + 1;
         if (shown[name] > 1) name += ' (' + shown[name] + ')';     // the same category holds it twice
         picks.appendChild(h('div.chip' + (v === item ? '.selected' : ''), { focusable: true,
@@ -682,14 +689,14 @@
       stopped.classList.toggle('hidden', !r);
       if (r) {
         stopped.appendChild(h('div.track', null, [h('div', { style: { width: Math.round(r.pos / r.dur * 100) + '%' } })]));
-        stopped.appendChild(h('div', { text: 'Stopped at ' + u.fmtTime(r.pos) + ', ' + minLeft(r) }));
-        actions.appendChild(btn('Resume', function () { playMovie(r.pos); }, 'play'));
-        actions.appendChild(btn('From start', function () { playMovie(0); }));
+        stopped.appendChild(h('div', { text: T('Stopped at {0}, {1}', u.fmtTime(r.pos), minLeft(r)) }));
+        actions.appendChild(btn(T('Resume'), function () { playMovie(r.pos); }, 'play'));
+        actions.appendChild(btn(T('From start'), function () { playMovie(0); }));
       } else {
-        actions.appendChild(btn('Play', function () { playMovie(0); }, 'play'));
+        actions.appendChild(btn(T('Play'), function () { playMovie(0); }, 'play'));
       }
       actions.appendChild(favBtn());
-      actions.appendChild(btn(seen ? 'Watched' : 'Mark watched', function () {
+      actions.appendChild(btn(seen ? T('Watched') : T('Mark watched'), function () {
         Store.setWatched(pid, key, !seen);
         if (!seen) Store.setResume(pid, key, null);      // also leaves "Continue watching"
         renderMovieActions(true);
@@ -712,24 +719,24 @@
       actions.innerHTML = '';
       var last = lastWatchedEpisode();
       if (last) {
-        actions.appendChild(btn((last.pos > 1 ? 'Continue' : 'Next:') + ' S' + last.ep.season + ' E' + last.ep.num, function () {
+        actions.appendChild(btn(T(last.pos > 1 ? 'Continue {0}' : 'Next: {0}', T('S{0} E{1}', last.ep.season, last.ep.num)), function () {
           var s = seasons.filter(function (x) { return x.num === last.ep.season; })[0];
           if (!s) return;
           var idx = s.episodes.findIndex(function (e) { return String(e.id) === String(last.ep.id); });
           playEpisode(s, Math.max(0, idx), last.pos);
         }, 'play'));
       } else if (season && season.episodes.length) {
-        actions.appendChild(btn('Play S' + season.num + ' E' + season.episodes[0].num, function () { playEpisode(season, 0, 0); }, 'play'));
+        actions.appendChild(btn(T('Play {0}', T('S{0} E{1}', season.num, season.episodes[0].num)), function () { playEpisode(season, 0, 0); }, 'play'));
       }
       actions.appendChild(favBtn());
       seasonsEl.innerHTML = '';
       seasons.forEach(function (s) {
-        seasonsEl.appendChild(h('div.chip' + (season === s ? '.selected' : ''), { focusable: true, text: 'Season ' + s.num, onSelect: function () {
+        seasonsEl.appendChild(h('div.chip' + (season === s ? '.selected' : ''), { focusable: true, text: T('Season {0}', s.num), onSelect: function () {
           season = s; renderSeries(); renderEpisodes();
           Nav.focus(seasonsEl.children[seasons.indexOf(s)]);
         } }));
       });
-      if (!seasons.length) seasonsEl.appendChild(h('div.empty', { text: 'No episodes available.' }));
+      if (!seasons.length) seasonsEl.appendChild(h('div.empty', { text: T('No episodes available.') }));
     }
 
     function renderEpisodes() {
@@ -741,7 +748,7 @@
         var row = h('div.row' + (seen ? '.seen' : ''), { focusable: true, onSelect: function () { playEpisode(season, idx, begun ? r.pos : 0); } }, [
           h('div.num', { text: String(ep.num) }),
           h('div.n', { dir: 'auto', text: ep.title }),
-          begun ? h('div.dur', { text: 'Stopped at ' + u.fmtTime(r.pos) }) : (ep.duration ? h('div.dur', { text: u.fmtLength(ep.duration) }) : null),
+          begun ? h('div.dur', { text: T('Stopped at {0}', u.fmtTime(r.pos)) }) : (ep.duration ? h('div.dur', { text: u.fmtLength(ep.duration) }) : null),
           seen && !begun ? u.icon('check', 28) : null
         ]);
         if (begun) row.appendChild(h('div.bar', null, [h('div', { style: { width: Math.round(r.pos / r.dur * 100) + '%' } })]));
@@ -762,7 +769,7 @@
     function load() {
       if (!isSeries) { renderVersions(); renderMovieActions(); loadInfo(); return; }
       renderSeries(); Nav.focusFirst(actions);
-      seasonsEl.innerHTML = ''; seasonsEl.appendChild(h('div.empty', { text: 'Loading episodes…' }));
+      seasonsEl.innerHTML = ''; seasonsEl.appendChild(h('div.empty', { text: T('Loading episodes…') }));
       App.source.seriesInfo(item).then(function (d) {
         if (!el.parentNode) return;
         info = d.info; renderFacts(d.info);
@@ -774,7 +781,7 @@
         if (here) Nav.focusFirst(actions);
       }, function (e) {
         if (!el.parentNode) return;
-        App.dialog({ title: 'Could not load series', text: u.errText(e), buttons: [{ label: 'Try again', action: load }, { label: 'Back', action: function () { App.back(); } }] });
+        App.dialog({ title: T('Could not load series'), text: u.errText(e), buttons: [{ label: T('Try again'), action: load }, { label: T('Back'), action: function () { App.back(); } }] });
       });
     }
 
@@ -783,8 +790,8 @@
 
   /* ======================= Settings ======================= */
   function Settings() {
-    var box = h('div.setting-list');
-    var el = screen('settings', [topNav('settings'), h('h1.page-title', { text: 'Settings' }), box]);
+    var box = h('div.setting-list', { 'data-scroll': '1' });
+    var el = screen('settings', [topNav('settings'), h('h1.page-title', { text: T('Settings') }), box]);
 
     function setting(title, sub, controls) {
       box.appendChild(h('div.setting', null, [h('div.l', null, [h('div.t', { text: title }), sub ? h('div.s', { text: sub }) : null]), h('div.r', null, controls)]));
@@ -797,28 +804,28 @@
 
     function accountText() {
       var a = App.account || {}, parts = [];
-      if (a.expires) parts.push('Expires ' + u.fmtDate(a.expires));
-      else if (a.status) parts.push('Subscription ' + a.status);
-      if (a.maxConn) parts.push(a.maxConn + ' connection' + (a.maxConn > 1 ? 's' : ''));
-      return parts.join(', ');
+      if (a.expires) parts.push(T('Expires {0}', u.fmtDate(a.expires)));
+      else if (a.status) parts.push(T('Subscription: {0}', T(a.status)));
+      if (a.maxConn) parts.push(Number(a.maxConn) === 1 ? T('1 device at a time') : T('{0} devices at a time', a.maxConn));
+      return parts.join(T(', '));
     }
 
     /** Adult verification: the first use creates a 4-digit PIN, later uses ask for it. */
     function askPin() {
       var saved = Store.pin();
-      var input = h('input.focusable', { type: 'password', maxlength: '4', placeholder: '4 digits', autocomplete: 'off' });
+      var input = h('input.focusable', { type: 'password', maxlength: '4', placeholder: T('4 digits'), autocomplete: 'off' });
       App.dialog({
-        title: saved ? 'Enter your PIN' : 'Create a parental PIN',
-        text: saved ? 'Adult categories stay visible until the app is closed.' : 'You must be 18 or older. This PIN will be needed each time to show adult categories.',
+        title: saved ? T('Enter your PIN') : T('Create a parental PIN'),
+        text: saved ? T('Adult categories stay visible until the app is closed.') : T('You must be 18 or older. This PIN will be needed each time to show adult categories.'),
         input: input,
         buttons: [{ label: 'OK', action: function () {
           var v = input.value;
-          if (!/^\d{4}$/.test(v)) return u.toast('The PIN must be 4 digits');
-          if (saved && v !== saved) return u.toast('Wrong PIN');
+          if (!/^\d{4}$/.test(v)) return u.toast(T('The PIN must be 4 digits'));
+          if (saved && v !== saved) return u.toast(T('Wrong PIN'));
           if (!saved) Store.setPin(v);
           Store.adultUnlocked = true;
           render(true);
-        } }, { label: 'Cancel' }]
+        } }, { label: T('Cancel') }]
       });
     }
 
@@ -826,26 +833,33 @@
       var idx = keepFocus ? Array.prototype.indexOf.call(box.querySelectorAll('.focusable'), Nav.current) : 0;
       var s = Store.settings();
       box.innerHTML = '';
-      setting(App.profile.name, accountText(), [
-        btn('Switch playlist', function () { App.logout(); }),
-        btn('Reload lists', function () { App.reloadSource(); }),
-        btn('Clear history', function () {
-          App.dialog({ title: 'Clear your history?', text: 'Continue watching, recently watched, watched marks and recent searches of this playlist are removed. Favorites stay.', buttons: [
-            { label: 'Clear', action: function () { Store.clearHistory(App.profile.id); u.toast('History cleared'); } }, { label: 'Cancel' }] });
+      var pcOnly = App.profile.type === 'pc';
+      setting(pcOnly ? T('Playlist') : App.profile.name, pcOnly ? T('You are only using the videos of your computer.') : accountText(), [
+        btn(pcOnly ? T('Add playlist') : T('Switch playlist'), function () { App.logout(); }),
+        pcOnly ? null : btn(T('Reload lists'), function () { App.reloadSource(); }),
+        btn(T('Clear history'), function () {
+          App.dialog({ title: T('Clear your history?'), text: T('Continue watching, recently watched, watched marks and recent searches of this playlist are removed. Favorites stay.'), buttons: [
+            { label: T('Clear'), action: function () { Store.clearHistory(App.profile.id); u.toast(T('History cleared')); } }, { label: T('Cancel') }] });
         })
       ]);
       var pc = IPTV.PC.link();
-      if (pc) setting('My PC', 'Connected to ' + pc.name, [btn('Disconnect', function () {
-        App.dialog({ title: 'Disconnect ' + pc.name + '?', text: 'Your videos stay on the PC. To watch them here again you need a new code.', buttons: [
-          { label: 'Disconnect', action: function () { IPTV.PC.unlink(); render(true); } }, { label: 'Cancel' }] });
+      if (pc) setting(T('My PC'), T('Connected to {0}', pc.name), [btn(T('Disconnect'), function () {
+        App.dialog({ title: T('Disconnect {0}?', pc.name), text: T('Your videos stay on the PC. To watch them here again you need a new code.'), buttons: [
+          { label: T('Disconnect'), action: function () { IPTV.PC.unlink(); render(true); } }, { label: T('Cancel') }] });
       })]);
-      if (App.profile.type !== 'pc') setting('Live TV format', 'Change this only if channels do not play.',
-        chips([['m3u8', 'HLS (recommended)'], ['ts', 'MPEG-TS']], s.liveFormat, function (v) { Store.setSetting('liveFormat', v); }));
-      setting('Adult categories', 'Hidden until you enter your parental PIN.',
-        chips([[true, 'Hidden'], [false, 'Shown (PIN required)']], s.hideAdult,
+      if (App.profile.type !== 'pc') setting(T('Live TV format'), T('Change this only if channels do not play.'),
+        chips([['m3u8', T('HLS (recommended)')], ['ts', 'MPEG-TS']], s.liveFormat, function (v) { Store.setSetting('liveFormat', v); }));
+      setting(T('Adult categories'), T('Hidden until you enter your parental PIN.'),
+        chips([[true, T('Hidden')], [false, T('Shown (PIN required)')]], s.hideAdult,
           function (v) { if (v) Store.adultUnlocked = false; else if (!Store.adultUnlocked) askPin(); }));
-      setting('About', IPTV.config.name + ' ' + IPTV.config.version + ' is a media player. It does not include, sell or recommend any channels, playlists or content. ' +
-        'Make sure you have the right to watch the content of the playlist you add.', [btn('Privacy policy', function () { App.push(Privacy()); })]);
+      if (IPTV.Subs.available()) {
+        var sa = Store.subsAccount();
+        setting(T('Online subtitles'), sa ? T('Signed in to OpenSubtitles as {0}', sa.user) : T('5 downloads a day, more with a free account of opensubtitles.com.'), [
+          sa ? btn(T('Sign out'), function () { IPTV.Subs.logout(); render(true); })
+            : btn(T('Sign in'), function () { IPTV.Subs.signIn(T('Create the free account on your phone or computer at opensubtitles.com.'), function (ok) { if (ok) render(true); }); })]);
+      }
+      setting('Language / اللغة', null, chips([['en', IPTV.i18n.names.en], ['ar', IPTV.i18n.names.ar]], IPTV.i18n.lang, setLang));
+      setting(T('About'), T('{0} is a media player. It does not include, sell or recommend any channels, playlists or content. Make sure you have the right to watch the content of the playlist you add.', IPTV.config.name + ' ' + IPTV.config.version), [btn(T('Privacy policy'), function () { App.push(Privacy()); })]);
       var all = box.querySelectorAll('.focusable');
       Nav.focus(all[Math.max(0, Math.min(idx, all.length - 1))]);
     }
@@ -857,18 +871,19 @@
   function Privacy() {
     var n = IPTV.config.name;
     var parts = [
-      ['What is stored', 'Your playlists (server, username, password or M3U link), favorites, watch history, recent searches, settings, parental PIN and a copy of the playlist are stored only on this TV.'],
-      ['My PC', 'If you connect a computer, videos go straight from it to this TV inside your home network. The TV keeps the name, address and connection key of the PC.'],
-      ['What is sent', 'Your login is sent only to the server you entered, to load your lists and play streams. If its address starts with http://, that connection is not encrypted. Posters and logos load from the addresses in your playlist.'],
-      ['What we collect', n + ' has no account, ads, analytics or tracking. We do not receive or sell any of your data.'],
-      ['Delete your data', 'Delete a playlist to remove its login, favorites and history. Uninstall the app to remove everything.']
+      [T('What is stored'), T('Your playlists (server, username, password or M3U link), favorites, watch history, recent searches, settings, parental PIN and a copy of the playlist are stored only on this TV.')],
+      [T('My PC'), T('If you connect a computer, videos go straight from it to this TV inside your home network. The TV keeps the name, address and connection key of the PC.')],
+      [T('What is sent'), T('Your login is sent only to the server you entered, to load your lists and play streams. If its address starts with http://, that connection is not encrypted. Posters and logos load from the addresses in your playlist.')],
+      [T('Online subtitles'), T('Only when you search for subtitles, the name of the video, for PC videos also a code computed from the file, and your account of opensubtitles.com, if you sign in, are sent to OpenSubtitles.com. The account and the subtitles are kept on this TV.')],
+      [T('What we collect'), T('{0} has no account, ads, analytics or tracking. We do not receive or sell any of your data.', n)],
+      [T('Delete your data'), T('Delete a playlist to remove its login, favorites and history. Uninstall the app to remove everything.')]
     ];
-    if (IPTV.config.contact) parts.push(['Contact', IPTV.config.contact]);
+    if (IPTV.config.contact) parts.push([T('Contact'), IPTV.config.contact]);
     var el = screen('privacy', [
       App.profile ? topNav('settings') : null,
-      h('h1.page-title', { text: 'Privacy policy' }),
+      h('h1.page-title', { text: T('Privacy policy') }),
       h('div.policy', null, parts.map(function (p) { return h('div', null, [h('h2', { text: p[0] }), h('p', { text: p[1] })]); })
-        .concat([btn('Back', function () { App.back(); }, 'back')]))
+        .concat([btn(T('Back'), function () { App.back(); }, 'back')]))
     ]);
     if (App.profile) el.querySelector('.nav')._sub = true;
     return { name: 'privacy', el: el, onShow: function () { Nav.focusFirst(el); } };

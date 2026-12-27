@@ -29,6 +29,10 @@ require('./harness').run(5185, 9337, async ({ sleep, check, cdp, ev, key, until,
   check('last episode leads to the next season', /S2 E1/.test(await ev(focus)), await ev(focus));
   await ev(`IPTV.App.go('home')`); await sleep(500); check('Home continues with the next episode', /Show 7.*Play next episode/.test(await has(active + '.hero')), await has(active + '.hero'));
   check('Continue watching has the movie and one entry per series', await count('[data-group=row-cw] .card') === 2, await count('[data-group=row-cw] .card')); await look('home-cw');
+  // a provider that needs some seconds to release the last channel
+  await ev(`IPTV.App.go('live')`); await until(`document.querySelectorAll('${active}.row').length>5`); await key(RIGHT); await key(OK); check('channel plays', await until(playing, 30000), await ev(`[document.getElementById('player-status').textContent,document.getElementById('player-card').textContent,document.getElementById('video').src,${time},IPTV.Player.isOpen(),${focus}]`));
+  state.busyUntil = Date.now() + 5000; await key(UP); check('waiting for the last channel is explained', await until(`/closing the last channel/.test(document.getElementById('player-status').textContent)`, 8000), await has('#player-status')); await look('handover');
+  check('the next channel starts by itself', await until(playing, 20000), await has('#player-card')); await key(BACK);
   await ev(`IPTV.Store.clearHistory(IPTV.App.profile.id)`); await ev(`IPTV.App.go('home')`); check('history can be cleared', await count('[data-group=row-cw] .card') === 0);
   state.close();
 });

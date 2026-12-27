@@ -1,7 +1,7 @@
 /* App shell: screen stack, key dispatch, dialogs, login flow. */
 (function () {
   'use strict';
-  var IPTV = window.IPTV, u = IPTV.util, h = u.h, Store = IPTV.Store, Nav = IPTV.Nav, Player = IPTV.Player, S = IPTV.Screens;
+  var IPTV = window.IPTV, T = IPTV.t, u = IPTV.util, h = u.h, Store = IPTV.Store, Nav = IPTV.Nav, Player = IPTV.Player, S = IPTV.Screens;
   var KEY = IPTV.KEY;
   var screensEl = document.getElementById('screens');
   var dialogEl = document.getElementById('dialog');
@@ -64,14 +64,14 @@
         if (src.diagnose) setTimeout(function () {
           src.diagnose().then(function (a) { if (App.source === src) { App.account = a; Store.setAccount(profile.id, a); } }, function (e) {
             if (App.source !== src) return;
-            if (Player.isOpen() || dialogState) u.toast(u.errText(e), 6000); else App.dialog({ title: 'Your provider reports a problem', text: u.errText(e), buttons: [{ label: 'OK' }] });
+            if (Player.isOpen() || dialogState) u.toast(u.errText(e), 6000); else App.dialog({ title: T('Your provider reports a problem'), text: u.errText(e), buttons: [{ label: 'OK' }] });
           });
         }, 1000);
         return;
       }
-      u.withLoader('Connecting…', src.login()).then(open, function (e) {
-        App.dialog({ title: 'Could not connect', text: u.errText(e), buttons: [
-          { label: 'Try again', action: function () { App.login(profile, isNew); } }, { label: 'Close' }] });
+      u.withLoader(T('Connecting…'), src.login()).then(open, function (e) {
+        App.dialog({ title: T('Could not connect'), text: u.errText(e), buttons: [
+          { label: T('Try again'), action: function () { App.login(profile, isNew); } }, { label: T('Close') }] });
       });
     },
 
@@ -93,13 +93,13 @@
     reloadSource: function () {
       if (!App.profile) return;
       App.useSource(IPTV.createSource(App.profile), true);
-      u.withLoader('Loading your playlist…', App.lib.get('vod')).then(function () { u.toast('Playlist is up to date'); }, function (e) { u.toast(u.errText(e)); });
+      u.withLoader(T('Loading your playlist…'), App.lib.get('vod')).then(function () { u.toast(T('Playlist is up to date')); }, function (e) { u.toast(u.errText(e)); });
     },
 
     /** Modal dialog with buttons [{label, action}]. */
     dialog: function (opts) {
       if (dialogState) closeDialog();
-      dialogState = { prevRoot: Nav.root, prevFocus: Nav.current };
+      dialogState = { prevRoot: Nav.root, prevFocus: Nav.current, onCancel: opts.onCancel };
       dialogEl.innerHTML = '';
       var btns = h('div.actions');
       (opts.buttons || [{ label: 'OK' }]).forEach(function (b) {
@@ -114,9 +114,9 @@
 
     confirmExit: function () {
       if (systemHandlesExit()) { (window.webOSSystem || window.PalmSystem).platformBack(); return; }
-      App.dialog({ title: 'Exit ' + IPTV.config.name + '?', buttons: [
-        { label: 'Exit', action: exitApp },
-        { label: 'Cancel' }
+      App.dialog({ title: T('Exit {0}?', IPTV.config.name), buttons: [
+        { label: T('Exit'), action: exitApp },
+        { label: T('Cancel') }
       ] });
     }
   };
@@ -168,7 +168,7 @@
     var code = e.keyCode;
     var inInput = e.target && e.target.tagName === 'INPUT';
 
-    if (Player.isOpen()) { if (Player.onKey(code)) e.preventDefault(); return; }
+    if (Player.isOpen() && !dialogState) { if (Player.onKey(code)) e.preventDefault(); return; }
 
     // While typing, let the input keep left/right/backspace; up/down/back leave the field.
     if (inInput) {
@@ -188,7 +188,7 @@
     if (!dialogState && isLoading() && code !== KEY.BACK && code !== KEY.ESC && code !== 8) { e.preventDefault(); return; }
 
     if (dialogState) {
-      if (code === KEY.BACK || code === KEY.ESC || code === 8) { closeDialog(); e.preventDefault(); return; }
+      if (code === KEY.BACK || code === KEY.ESC || code === 8) { var cancel = dialogState.onCancel; closeDialog(); if (cancel) cancel(); e.preventDefault(); return; }
     } else {
       var top = stack[stack.length - 1];
       if (top && top.onKey && top.onKey(code, e)) { e.preventDefault(); return; }
@@ -200,8 +200,8 @@
     }
 
     switch (code) {
-      case KEY.LEFT: Nav.move('left'); break;
-      case KEY.RIGHT: Nav.move('right'); break;
+      case KEY.LEFT: Nav.move(IPTV.rtl ? 'right' : 'left'); break;
+      case KEY.RIGHT: Nav.move(IPTV.rtl ? 'left' : 'right'); break;
       case KEY.UP: Nav.move('up'); break;
       case KEY.DOWN: Nav.move('down'); break;
       case KEY.ENTER: Nav.select(); break;

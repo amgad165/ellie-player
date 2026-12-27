@@ -11,7 +11,7 @@
  */
 (function () {
   'use strict';
-  var IPTV = window.IPTV;
+  var IPTV = window.IPTV, T = IPTV.t;
   var TIMEOUT = 25000;
 
   function httpError(msg) { var e = new Error(msg); e.userMessage = msg; return e; }
@@ -25,26 +25,26 @@
     return new Promise(function (resolve, reject) {
       var done = false;
       var t = setTimeout(function () {
-        if (!done) { done = true; reject(httpError('The server did not respond in time.')); }
+        if (!done) { done = true; reject(httpError(T('The server did not respond in time.'))); }
       }, TIMEOUT);
       fetch(url, { credentials: 'omit' }).then(function (r) {
         if (done) return; done = true; clearTimeout(t); resolve(r);
       }, function () {
         if (done) return; done = true; clearTimeout(t);
-        reject(httpError('Cannot reach the server. Check the address and your internet connection.'));
+        reject(httpError(T('Cannot reach the server. Check the address and your internet connection.')));
       });
     });
   }
 
   function getJSON(url) {
     return fetchWithTimeout(url).then(function (r) {
-      if (r.status === 401 || r.status === 403) throw httpError('Wrong username or password, or the subscription has expired.');
-      if (!r.ok) throw httpError('Server error (' + r.status + ').');
+      if (r.status === 401 || r.status === 403) throw httpError(T('Wrong username or password, or the subscription has expired.'));
+      if (!r.ok) throw httpError(T('Server error ({0}).', r.status));
       return r.text();
     }).then(function (txt) {
       if (!txt) return null;
       try { return JSON.parse(txt); } catch (e) {
-        throw httpError('This address answered with a web page, not an IPTV server. Use the exact server address from your provider (it often has a port, e.g. http://server.com:8080).');
+        throw httpError(T('This address answered with a web page, not an IPTV server. Use the exact server address from your provider (it often has a port, e.g. http://server.com:8080).'));
       }
     });
   }
@@ -77,11 +77,11 @@
 
   Xtream.prototype.login = function () {
     return this.api().then(function (d) {
-      if (!d || !d.user_info) throw httpError('This does not look like an Xtream Codes server.');
+      if (!d || !d.user_info) throw httpError(T('This does not look like an Xtream Codes server.'));
       var u = d.user_info;
-      if (String(u.auth) !== '1') throw httpError('Wrong username or password.');
+      if (String(u.auth) !== '1') throw httpError(T('Wrong username or password.'));
       var exp = u.exp_date && u.exp_date !== 'null' ? new Date(Number(u.exp_date) * 1000) : null;
-      if (u.status && u.status !== 'Active') throw httpError('Subscription status: ' + u.status + (exp ? ' (expires ' + IPTV.util.fmtDate(exp) + ')' : ''));
+      if (u.status && u.status !== 'Active') throw httpError(exp ? T('Subscription status: {0} (expires {1})', T(u.status), IPTV.util.fmtDate(exp)) : T('Subscription status: {0}', T(u.status)));
       return { status: u.status || 'Active', expires: exp, maxConn: u.max_connections, activeConn: u.active_cons };
     });
   };
@@ -113,7 +113,7 @@
               rating: num(s.rating), year: String(s.releaseDate || s.release_date || '').slice(0, 4), added: Number(s.last_modified) || 0 };
           }
           return { type: type, id: s.stream_id, name: s.name || '', img: s.stream_icon, cat: String(s.category_id),
-            num: s.num, rating: num(s.rating), ext: s.container_extension, epg: s.epg_channel_id, added: type === 'vod' ? Number(s.added) || 0 : 0 };
+            num: s.num, rating: num(s.rating), ext: s.container_extension, epg: s.epg_channel_id, arch: type === 'live' && Number(s.tv_archive) === 1 ? Number(s.tv_archive_duration) || 1 : 0, added: type === 'vod' ? Number(s.added) || 0 : 0 };
         });
       });
       this.cache[key].catch(function () { delete self.cache[key]; });
@@ -130,7 +130,7 @@
       var bd = Array.isArray(i.backdrop_path) ? i.backdrop_path[0] : i.backdrop_path;
       return { plot: i.plot || i.description || '', genre: i.genre || '', year: i.releasedate || i.release_date || '',
         rating: num(i.rating), duration: i.duration || '', cover: i.movie_image || i.cover_big || item.img,
-        backdrop: bd, ext: m.container_extension || item.ext || 'mp4', director: i.director, cast: i.cast || i.actors, quality: quality(i.video) };
+        backdrop: bd, ext: m.container_extension || item.ext || 'mp4', director: i.director, cast: i.cast || i.actors, quality: quality(i.video), tmdb: num(i.tmdb_id) || 0 };
     });
   };
 
@@ -145,17 +145,18 @@
           num: Number(sn),
           episodes: arr(eps[sn]).map(function (e) {
             var ei = e.info || {};
-            return { id: e.id, num: Number(e.episode_num), season: Number(sn), title: e.title || ('Episode ' + e.episode_num),
+            return { id: e.id, num: Number(e.episode_num), season: Number(sn), title: e.title || T('Episode {0}', e.episode_num),
               ext: e.container_extension || 'mp4', plot: ei.plot || '', img: ei.movie_image, duration: ei.duration || '' };
           }).sort(function (a, b) { return a.num - b.num; })
         };
       }).sort(function (a, b) { return a.num - b.num; });
       return { info: { plot: info.plot || '', genre: info.genre || '', year: info.releaseDate || info.release_date || '',
-        rating: num(info.rating), cover: info.cover || item.img, backdrop: bd, cast: info.cast }, seasons: seasons };
+        rating: num(info.rating), cover: info.cover || item.img, backdrop: bd, cast: info.cast, tmdb: num(info.tmdb || info.tmdb_id) || 0 }, seasons: seasons };
     });
   };
 
   Xtream.prototype.streamUrl = function (item, alt) {
+    if (item.type === 'past') return this.base + '/timeshift/' + this.user + '/' + this.pass + '/' + item.past + '/' + item.ch.id + (alt ? '.ts' : '.m3u8');
     var p = this.base + '/' + (item.type === 'live' ? 'live' : 'movie') + '/' + this.user + '/' + this.pass + '/' + item.id;
     if (item.type === 'live') {
       var fmt = IPTV.Store.settings().liveFormat;
@@ -175,6 +176,18 @@
         return { title: IPTV.util.b64(e.title), desc: IPTV.util.b64(e.description), start: new Date(Number(e.start_timestamp) * 1000), end: new Date(Number(e.stop_timestamp) * 1000) };
       }).filter(function (e) { return e.end > new Date(); });
     }).catch(function () { return []; });
+  };
+
+  /** Programs of the past days that the provider kept, newest first. "past" is all streamUrl needs: minutes/start, in the provider's own time. */
+  Xtream.prototype.archive = function (ch) {
+    return this.api('get_simple_data_table', { stream_id: ch.id }).then(function (d) {
+      var now = Date.now(), from = now - ch.arch * 86400000;
+      return arr(d && d.epg_listings).map(function (e) {
+        var a = Number(e.start_timestamp) * 1000, b = Number(e.stop_timestamp) * 1000, own = /^(\d{4}-\d\d-\d\d) (\d\d):(\d\d)/.exec(e.start || '');
+        return { type: 'past', id: ch.id + '@' + a, ch: ch, title: IPTV.util.b64(e.title), start: new Date(a), end: new Date(b),
+          past: own && Math.ceil((b - a) / 60000) + '/' + own[1] + ':' + own[2] + '-' + own[3] };
+      }).filter(function (p) { return p.past && p.end <= now && p.start >= from && p.end > p.start; }).sort(function (x, y) { return y.start - x.start; });
+    });
   };
 
   /* ===================== M3U playlist ===================== */
@@ -221,12 +234,12 @@
   M3U.prototype.load = function () {
     var self = this;
     if (this.data) return Promise.resolve(this.data);
-    if (!/^https?:\/\//i.test(this.url)) return Promise.reject(httpError('The playlist link must start with http:// or https://'));
+    if (!/^https?:\/\//i.test(this.url)) return Promise.reject(httpError(T('The playlist link must start with http:// or https://')));
     return fetchWithTimeout(this.url).then(function (r) {
-      if (!r.ok) throw httpError('Could not download the playlist (' + r.status + ').');
+      if (!r.ok) throw httpError(T('Could not download the playlist ({0}).', r.status));
       return r.text();
     }).then(function (txt) {
-      if (txt.indexOf('#EXTINF') < 0) throw httpError('This link is not a valid M3U playlist.');
+      if (txt.indexOf('#EXTINF') < 0) throw httpError(T('This link is not a valid M3U playlist.'));
       self.data = parseM3U(txt);
       return self.data;
     });

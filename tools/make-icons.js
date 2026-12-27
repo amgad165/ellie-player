@@ -1,5 +1,5 @@
-// Generates the Ellie Player icons (src/icon.png 80x80, src/largeIcon.png 130x130, store/icon-400.png)
-// with no dependencies: an "E" whose middle bar is a play button. LG rejects rounded or transparent icons.
+// Generates the Ellie Player icons (src/icon.png 80x80, src/largeIcon.png 130x130, store/icon-400.png), store/logo.svg and pc/ellie.ico
+// with no dependencies: a rounded "E" whose middle arm is a play button. LG rejects rounded or transparent icons.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -21,38 +21,48 @@ function chunk(type, data) {
   return Buffer.concat([len, td, crc]);
 }
 
+/* The logo on a 400 x 400 square: a rounded E whose middle arm is a play button. [x, y, corner radius] per corner. */
+const BLUE = [0x23, 0x60, 0xd8], WHITE = [255, 255, 255], MINT = [0x6f, 0xf0, 0xc6];     // LG rejects gradients; appinfo.json iconColor must be the same blue
+const E = [[94, 74, 36], [298, 74, 28], [298, 130, 28], [162, 130, 16], [162, 270, 16], [298, 270, 28], [298, 326, 28], [94, 326, 36]];
+const PLAY = [[162, 142, 0], [300, 200, 15], [162, 258, 0]];
+
+/** Corners with a radius become arcs: {line: points for drawing, svg: the same as a path}. */
+function outline(c) {
+  const line = []; let svg = '';
+  c.forEach(([x, y, r], i) => {
+    const p = c[(i + c.length - 1) % c.length], n = c[(i + 1) % c.length];
+    if (!r) { line.push([x, y]); svg += (svg ? 'L' : 'M') + x + ' ' + y; return; }
+    const unit = (q) => { const l = Math.hypot(q[0] - x, q[1] - y); return [(q[0] - x) / l, (q[1] - y) / l]; };
+    const u = unit(p), v = unit(n), half = Math.acos(u[0] * v[0] + u[1] * v[1]) / 2, t = r / Math.tan(half), m = Math.hypot(u[0] + v[0], u[1] + v[1]), d = r / Math.sin(half);
+    const from = [x + u[0] * t, y + u[1] * t], to = [x + v[0] * t, y + v[1] * t], o = [x + (u[0] + v[0]) / m * d, y + (u[1] + v[1]) / m * d];
+    const a0 = Math.atan2(from[1] - o[1], from[0] - o[0]); let turn = Math.atan2(to[1] - o[1], to[0] - o[0]) - a0;
+    if (turn > Math.PI) turn -= 2 * Math.PI; if (turn < -Math.PI) turn += 2 * Math.PI;
+    for (let k = 0; k <= 16; k++) line.push([o[0] + r * Math.cos(a0 + turn * k / 16), o[1] + r * Math.sin(a0 + turn * k / 16)]);
+    const f = (q) => q.map((z) => +z.toFixed(2)).join(' ');
+    svg += `${svg ? 'L' : 'M'}${f(from)}A${r} ${r} 0 0 ${turn > 0 ? 1 : 0} ${f(to)}`;
+  });
+  return { line, svg: svg + 'Z' };
+}
+const SHAPES = [[outline(PLAY), MINT], [outline(E), WHITE]];
+
 /** Raw rows as PNG stores them: a filter byte, then RGBA pixels. */
 function pixels(size) {
-  const S = 4; // supersampling for smooth edges
-  const raw = Buffer.alloc(size * (size * 4 + 1));
-  // play triangle = middle bar of the E
-  const ax = size * 0.38, ay = size * 0.37, bx = size * 0.38, by = size * 0.63, cx = size * 0.66, cy = size * 0.5;
-  // stem, top bar and bottom bar of the E
-  const bars = [[0.26, 0.20, 0.38, 0.80], [0.26, 0.20, 0.74, 0.31], [0.26, 0.69, 0.74, 0.80]];
-  const inBars = (x, y) => bars.some((r) => x >= r[0] * size && y >= r[1] * size && x < r[2] * size && y < r[3] * size);
-  const inTri = (x, y) => {
-    const d1 = (x - bx) * (ay - by) - (ax - bx) * (y - by);
-    const d2 = (x - cx) * (by - cy) - (bx - cx) * (y - cy);
-    const d3 = (x - ax) * (cy - ay) - (cx - ax) * (y - ay);
-    return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
-  };
-  for (let y = 0; y < size; y++) {
-    raw[y * (size * 4 + 1)] = 0;
-    for (let x = 0; x < size; x++) {
-      let tri = 0, bar = 0;
-      for (let sy = 0; sy < S; sy++) for (let sx = 0; sx < S; sx++) {
-        const px = x + (sx + 0.5) / S, py = y + (sy + 0.5) / S;
-        if (inTri(px, py)) tri++;
-        else if (inBars(px, py)) bar++;
-      }
-      const n = S * S, t = tri / n, w = bar / n, k = 1 - t - w;
-      // solid blue #2360d8 (LG rejects gradients; appinfo.json iconColor must be the same), white E, mint (#6ff0c6) play triangle
-      const R = Math.round(0x23 * k + 255 * w + 0x6f * t);
-      const G = Math.round(0x60 * k + 255 * w + 0xf0 * t);
-      const B = Math.round(0xd8 * k + 255 * w + 0xc6 * t);
-      const o = y * (size * 4 + 1) + 1 + x * 4;
-      raw[o] = R; raw[o + 1] = G; raw[o + 2] = B; raw[o + 3] = 255;
+  const S = 8, raw = Buffer.alloc(size * (size * 4 + 1)), n = size * S, k = 400 / n;      // 8 x 8 samples per pixel for smooth edges
+  const hit = new Uint8Array(n * n);                                                       // 1 = play, 2 = E
+  SHAPES.forEach(([shape], id) => {
+    for (let y = 0; y < n; y++) {
+      const py = (y + 0.5) * k, xs = [], l = shape.line;
+      for (let i = 0; i < l.length; i++) { const p = l[i], q = l[(i + 1) % l.length]; if ((p[1] > py) !== (q[1] > py)) xs.push(p[0] + (py - p[1]) / (q[1] - p[1]) * (q[0] - p[0])); }
+      xs.sort((g, h) => g - h);
+      for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.ceil(xs[i] / k - 0.5); (x + 0.5) * k < xs[i + 1]; x++) hit[y * n + x] = id + 1;
     }
+  });
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const c = [0, 0, 0];
+    for (let sy = 0; sy < S; sy++) for (let sx = 0; sx < S; sx++) { const h = hit[(y * S + sy) * n + x * S + sx], rgb = h ? SHAPES[h - 1][1] : BLUE; for (let i = 0; i < 3; i++) c[i] += rgb[i]; }
+    const o = y * (size * 4 + 1) + 1 + x * 4;
+    for (let i = 0; i < 3; i++) raw[o + i] = Math.round(c[i] / S / S);
+    raw[o + 3] = 255;
   }
   return raw;
 }
@@ -96,5 +106,7 @@ fs.writeFileSync(path.join(out, 'largeIcon.png'), icon(130));
 const store = path.join(__dirname, '..', 'store');
 fs.mkdirSync(store, { recursive: true });
 fs.writeFileSync(path.join(store, 'icon-400.png'), icon(400));
+const hex = (c) => '#' + c.map((x) => x.toString(16).padStart(2, '0')).join('');
+fs.writeFileSync(path.join(store, 'logo.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="${hex(BLUE)}"/>${SHAPES.map(([p, c]) => `<path fill="${hex(c)}" d="${p.svg}"/>`).join('')}</svg>\n`);
 fs.writeFileSync(path.join(__dirname, '..', 'pc', 'ellie.ico'), ico([16, 20, 24, 32, 48, 256]));
-console.log('Wrote src/icon.png, src/largeIcon.png, store/icon-400.png and pc/ellie.ico');
+console.log('Wrote src/icon.png, src/largeIcon.png, store/icon-400.png, store/logo.svg and pc/ellie.ico');

@@ -10,6 +10,13 @@ async function sampleVideo() {
   return file;
 }
 
+/** The first bytes of an MKV file: enough to see its tracks. */
+exports.mkv = (tracks) => {
+  const el = (id, body) => { const b = Buffer.isBuffer(body) ? body : Buffer.from(body), size = Buffer.from([0x10 | b.length >> 24, b.length >> 16 & 255, b.length >> 8 & 255, b.length & 255]); return Buffer.concat([Buffer.from(id, 'hex'), size, b]); };
+  const list = el('1654ae6b', Buffer.concat(tracks.map(([type, codec, lang]) => el('ae', Buffer.concat([el('83', [type]), el('86', codec), el('22b59c', lang)])))));
+  return Buffer.concat([el('1a45dfa3', el('4282', 'matroska')), Buffer.from('18538067', 'hex'), Buffer.from([0x01, 255, 255, 255, 255, 255, 255, 255]), el('ec', Buffer.alloc(300)), list]);
+};
+
 exports.start = async (port) => {
   const root = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), 'ellie-pc-')), videos = path.join(root, 'Videos'), config = path.join(root, 'config');
   const sample = await sampleVideo(), put = (...p) => { const f = path.join(videos, ...p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(sample, f); };

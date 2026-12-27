@@ -54,9 +54,24 @@ const check = (name, ok, extra) => { if (!ok) failed++; console.log((ok ? 'ok   
     await Promise.all([raw('garbage\r\n\r\n'), raw('GET ' + 'x'.repeat(20000)), raw('GET / HTTP/1.1\r\nRange'), raw('POST /ellie/info HTTP/1.1\r\nContent-Length: 5\r\n\r\nhello')]);
     check('bad requests do not stop it', (await get('info')).status === 200);
 
+    // pictures for the timeline, and what is inside the files
+    const t0 = Date.now(), shots = await Promise.all([5, 24, 9999].map((at) => get(`frame/${movie.id}.jpg?${T}&at=${at}`))), pics = await Promise.all(shots.map(buf));
+    check('timeline pictures come from different places', shots.every((s) => s.status === 200) && pics.every((p) => p[0] === 0xff && p[1] === 0xd8) && !pics[0].equals(pics[1]), [Date.now() - t0, shots.map((s) => s.status)]);
+    check('pictures need the token, broken videos have none', (await get(`frame/${movie.id}.jpg?at=5`)).status === 401 && (await get(`frame/${lib.videos[1].id}.jpg?${T}&at=5`)).status === 404 && (await get(`frame/${movie.id}.jpg?${T}&at=x`)).status === 404);
+    const inside = (await json(`details/${movie.id}.json?${T}`)).tracks;
+    check('formats of an MP4 are read', inside.length === 2 && inside.some((t) => t.type === 'video' && t.format === 'H.264') && inside.some((t) => t.type === 'audio' && t.format === 'AAC'), inside);
+    check('a damaged file has no formats and does no harm', (await json(`details/${lib.videos[1].id}.json?${T}`)).tracks.length === 0);
+    fs.writeFileSync(path.join(pc.videos, 'Big film.mkv'), fixture.mkv([[1, 'V_MPEGH/ISO/HEVC', 'und'], [2, 'A_DTS', 'eng'], [2, 'A_TRUEHD', 'ara'], [17, 'S_TEXT/UTF8', 'ara']]));
+    fs.writeFileSync(path.join(pc.videos, 'New one.en.ass'), '\ufeff[Script Info]\r\nTitle: x\r\n[Events]\r\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\r\nDialogue: 0,0:00:05.50,0:00:07.00,D,,0,0,0,,{\\i1}Second{\\i0}, with comma\\Nand line\r\nDialogue: 0,0:00:01.00,0:00:02.00,D,,0,0,0,,First\r\nDialogue: 0,0:00:01.00,0:00:02.00,D,,0,0,0,,{\\p1}m 0 0 l 1 1\r\n');
+    fs.writeFileSync(path.join(pc.videos, 'New one.fr.sub'), '{1}{1}25.000\r\n{25}{50}{y:i}Bonjour|le monde\r\n');
     fs.copyFileSync(path.join(pc.videos, 'Holiday clip.mp4'), path.join(pc.videos, 'New one.mp4'));
     let seen = false; for (let i = 0; i < 30 && !seen; i++) { await sleep(300); seen = (await json('library?' + T)).videos.some((v) => v.name === 'New one'); }
     check('a new video appears by itself', seen);
+    const later = (await json('library?' + T)).videos, extra = {}; for (const s of later.find((v) => v.name === 'New one').subs) extra[s.label] = await (await get(`sub/${s.id}.vtt?${T}`)).text();
+    check('ASS subtitles are read, in order and without codes', extra.English === 'WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nFirst\n\n00:00:05.500 --> 00:00:07.000\nSecond, with comma\nand line\n\n', extra);
+    check('SUB subtitles are read', extra.French === 'WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nBonjour\nle monde\n\n', extra);
+    const big = (await json(`details/${later.find((v) => v.name === 'Big film').id}.json?${T}`)).tracks;
+    check('formats and languages of an MKV are read', JSON.stringify(big.map((t) => [t.type, t.format, t.lang])) === JSON.stringify([['video', 'HEVC', 'und'], ['audio', 'DTS', 'eng'], ['audio', 'Dolby TrueHD', 'ara'], ['text', 'S_TEXT/UTF8', 'ara']]), big);
     fs.unlinkSync(path.join(pc.videos, 'New one.mp4'));
 
     await pc.kill(); await pc.run();

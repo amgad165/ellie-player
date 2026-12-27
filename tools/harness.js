@@ -20,7 +20,7 @@ exports.run = (PORT, DEBUG, body) => (async () => {
   let ws;
   try {
     let page;
-    for (let i = 0; i < 40 && !page; i++) {
+    for (let i = 0; i < 120 && !page; i++) {
       await sleep(250);
       try { page = (await (await fetch(`http://127.0.0.1:${DEBUG}/json`)).json()).find((t) => t.type === 'page'); } catch (e) { /* starting */ }
     }

@@ -7,6 +7,8 @@
   'use strict';
   var IPTV = window.IPTV, h = IPTV.util.h, Nav = IPTV.Nav;
 
+  var SIDE = IPTV.rtl ? 'right' : 'left', AHEAD = IPTV.rtl ? 1 : -1;     // where a line starts, and how it moves on
+
   function List(o) {
     this.o = o; this.items = o.items; this.cols = o.cols || 1; this.w = o.w; this.h = o.h;
     this.size = o.horizontal ? o.w : o.h;
@@ -32,8 +34,8 @@
         if (this.live[i]) continue;
         var el = this.o.render(this.items[i], i);
         el.classList.add('li'); el._i = i;
-        if (this.o.horizontal) el.style.left = i * this.w + 'px';
-        else { el.style.top = Math.floor(i / this.cols) * this.h + 'px'; if (this.cols > 1) el.style.left = (i % this.cols) * this.w + 'px'; }
+        if (this.o.horizontal) el.style[SIDE] = i * this.w + 'px';
+        else { el.style.top = Math.floor(i / this.cols) * this.h + 'px'; if (this.cols > 1) el.style[SIDE] = (i % this.cols) * this.w + 'px'; }
         this.live[i] = el;
         (frag = frag || document.createDocumentFragment()).appendChild(el);
       }
@@ -55,7 +57,7 @@
       if (pos === this.pos) return;
       this.pos = pos;
       if (still) this.inner.classList.add('still');
-      this.inner.style.transform = 'translate3d(' + (this.o.horizontal ? -pos + 'px,0' : '0,' + -pos + 'px') + ',0)';
+      this.inner.style.transform = 'translate3d(' + (this.o.horizontal ? AHEAD * pos + 'px,0' : '0,' + -pos + 'px') + ',0)';
       if (still) { void this.inner.offsetWidth; this.inner.classList.remove('still'); }
       this.draw(); this.settle(120);
     },

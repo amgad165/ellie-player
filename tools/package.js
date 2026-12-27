@@ -6,6 +6,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'out');
 const CLI = path.join(ROOT, 'node_modules', '@webos-tools', 'cli', 'bin', 'ares-package.js');
 
+execFileSync(process.execPath, [path.join(__dirname, 'make-rtl.js')], { stdio: 'inherit' });     // the Arabic layout follows app.css
 fs.mkdirSync(OUT, { recursive: true });
 for (const [name, w, h] of [['uhd', 1920, 1080], ['fhd', 1280, 720]]) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ellie-package-')), src = path.join(tmp, 'src');

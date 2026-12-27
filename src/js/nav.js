@@ -47,11 +47,13 @@
       });
     },
 
+    /** dir: up, down, left = towards the start of a line, right = towards its end. In Arabic the start is on the right. */
     move: function (dir) {
       var cur = this.current;
       if (!cur || !document.body.contains(cur) || cur.offsetParent === null) { this.focusFirst(); return true; }
       var mine = IPTV.List.of(cur);
       if (mine && mine.move(dir)) return true;
+      if (IPTV.rtl) dir = dir === 'left' ? 'right' : dir === 'right' ? 'left' : dir;     // from here on real sides of the screen
       var r = cur.getBoundingClientRect();
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       var best = null, bestScore = Infinity;
@@ -59,6 +61,7 @@
       var rowOnly = (dir === 'left' || dir === 'right') && myGroup && myGroup.hasAttribute('data-row');
       this.candidates().forEach(function (el) {
         if (el === cur || (rowOnly && groupOf(el) !== myGroup)) return;
+        if ((dir === 'left' || dir === 'right') && el.closest('.nav') && !cur.closest('.nav')) return;     // the menu is reached with UP, never sideways
         var b = el.getBoundingClientRect();
         var sc = scrollerOf(el);
         if (sc && sc !== myScroller) {   // scrolled out of view in another list

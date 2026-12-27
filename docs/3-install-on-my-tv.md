@@ -49,11 +49,18 @@ Write the results in `store/tv-test-results.md`: date, TV model, webOS version, 
 - [ ] In a movie: Up opens "Go to"; number 5 jumps to the middle; pull out the network cable for 20 seconds: it continues by itself
 - [ ] Scrolling through all movies and moving between screens is smooth; the second start opens Home quickly
 - [ ] Search with the English and Arabic keyboard; Continue watching opens at the right time
-- [ ] A live channel plays; changing channel with Up/Down works
+- [ ] Settings > العربية: the whole app is in Arabic, starts on the right, letters are not cut off, and the remote moves the right way
+- [ ] A live channel plays; changing channel quickly with Up/Down works (it may wait some seconds and say why)
 - [ ] BACK leaves the video, and no picture stays behind the menus
 - [ ] Remote: arrows, OK, BACK, HOME, yellow key, number keys; Magic Remote pointer and wheel
 - [ ] TV keyboard: add a playlist, search, PIN
 - [ ] Your own IPTV login (you type it; it never goes into Git)
 - [ ] Turn the TV off and on: the playlist is still there
 - [ ] My PC (`4-my-pc-streaming.md`), with a subtitle file
+- [ ] Online subtitles (after the key, `5-online-subtitles.md`): search, choose, move the timing; open the movie again: the subtitle is still there
+- [ ] Options > Picture with a wide film: Original (black bars, nobody looks too tall), Zoom, Stretch
+- [ ] Options > Subtitle style, Sleep timer (15 minutes), Repeat, Video details
+- [ ] A video with two languages: change Audio; the next episode starts in the same language
+- [ ] A PC video: preview pictures while moving along the timeline (copy the new `out/EllieForPC.exe` to the PC first)
+- [ ] Live TV: 0 goes back to the last channel; Right opens Options; Past programs if the provider has them
 - [ ] BACK on the first page: exit question (webOS 6 and newer) or the Home screen (older)

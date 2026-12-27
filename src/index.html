@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=1920, height=1080">
   <title>Ellie Player</title>
-  <link rel="stylesheet" href="css/app.css">
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>   <!-- picks the language and css/app.css or css/app-rtl.css -->
 </head>
 <body>
   <!-- Outside #stage: LG wants the video to fill the window, without any CSS transform on it. -->
@@ -15,6 +16,7 @@
     <div id="player" class="hidden">
       <div id="player-spinner" class="spinner hidden"></div>
       <div id="player-subs" class="hidden" dir="auto"></div>
+      <div id="player-tune" class="hidden" dir="ltr"></div>
       <div id="osd" class="osd hidden"></div>
       <div id="player-panel" class="hidden"></div>
       <div id="player-status" class="hidden"></div>
@@ -26,7 +28,6 @@
   </div>
 
   <!-- Plain scripts (no ES modules) so older webOS (4.x, Chromium 53) can run them. -->
-  <script src="js/config.js"></script>
   <script src="js/util.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/api.js"></script>
@@ -34,6 +35,7 @@
   <script src="js/nav.js"></script>
   <script src="js/library.js"></script>
   <script src="js/list.js"></script>
+  <script src="js/subtitles.js"></script>
   <script src="js/player.js"></script>
   <script src="js/screens.js"></script>
   <script src="js/home.js"></script>

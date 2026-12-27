@@ -5,7 +5,9 @@
 //   GET /ellie/library?t=TOKEN             {name, folders:[..], videos:[..]}
 //   GET /ellie/video/ID.ext?t=TOKEN        the file, with byte ranges for seeking
 //   GET /ellie/thumb/ID.jpg?t=TOKEN        the picture Windows Explorer shows for the file
-//   GET /ellie/sub/ID.vtt?t=TOKEN          subtitle converted to UTF-8 WebVTT
+//   GET /ellie/frame/ID.jpg?t=TOKEN&at=90  picture at second 90, for the timeline (404 when Windows cannot read the format)
+//   GET /ellie/details/ID.json?t=TOKEN     {tracks:[{type, format, lang, name}]} from the header of the file
+//   GET /ellie/sub/ID.vtt?t=TOKEN          subtitle (.srt .vtt .ass .ssa .sub) converted to UTF-8 WebVTT
 //
 // The TV can only ask for IDs of files found in the shared folders, never for a path.
 // Written for the C# 5 compiler that is part of Windows (see build.js).
@@ -164,7 +166,8 @@ namespace EllieForPC
             }
         }
         static bool Relevant(string p) { string e = Path.GetExtension(p); return e == "" || Types.ContainsKey(e) || IsSub(p); }
-        static bool IsSub(string p) { return p.EndsWith(".srt", StringComparison.OrdinalIgnoreCase) || p.EndsWith(".vtt", StringComparison.OrdinalIgnoreCase); }
+        static readonly string[] SubTypes = { ".srt", ".vtt", ".ass", ".ssa", ".sub" };
+        static bool IsSub(string p) { return SubTypes.Contains(Path.GetExtension(p).ToLowerInvariant()); }
         List<string> Shared() { lock (config) return config.folders.ToList(); }
 
         void Scan()
@@ -197,7 +200,8 @@ namespace EllieForPC
                 Array.Sort(here, (a, b) => StrCmpLogicalW(a.Name, b.Name));
                 var folder = new Folder { Id = "f" + Util.Sha(dir.FullName.ToLowerInvariant()).Substring(0, 16), Name = dir.Parent == null ? dir.FullName : dir.Name, Path = dir.FullName };
                 folders.Add(folder);
-                var subFiles = files.Where(f => IsSub(f.Name)).ToArray();
+                // a .sub with an .idx next to it contains pictures instead of text
+                var subFiles = files.Where(f => IsSub(f.Name) && !(f.Extension.ToLowerInvariant() == ".sub" && File.Exists(Path.ChangeExtension(f.FullName, ".idx")))).ToArray();
                 foreach (var f in here)
                 {
                     var v = new Video { Id = "p" + Util.Sha(f.FullName.ToLowerInvariant()).Substring(0, 16), Path = f.FullName, Name = CleanName(Path.GetFileNameWithoutExtension(f.Name)),
@@ -243,8 +247,61 @@ namespace EllieForPC
         {
             string text = Decode(File.ReadAllBytes(path)).Replace("\r\n", "\n").Replace('\r', '\n').TrimStart('\uFEFF');
             if (text.StartsWith("WEBVTT")) return text;
+            string type = Path.GetExtension(path).ToLowerInvariant();
+            if (type == ".ass" || type == ".ssa") return Ass(text);
+            if (type == ".sub" && text.StartsWith("{")) return MicroDvd(text);
             return "WEBVTT\n\n" + Regex.Replace(text, @"(\d{1,2}:\d\d:\d\d)[,.](\d{1,3})", m => m.Groups[1].Value.PadLeft(8, '0') + "." + m.Groups[2].Value.PadRight(3, '0'));
         }
+        /// <summary>Dialogue: 0,0:00:01.00,0:00:03.50,Style,Name,0,0,0,,Text with {\codes} and \N line breaks. Only the words are kept.</summary>
+        static string Ass(string text)
+        {
+            var cues = new List<Tuple<double, double, string>>(); int start = 1, end = 2, words = 9;
+            bool events = false;
+            foreach (string line in text.Split('\n'))
+            {
+                if (line.StartsWith("[")) events = line.StartsWith("[Events]", StringComparison.OrdinalIgnoreCase);
+                if (!events) continue;
+                if (line.StartsWith("Format:", StringComparison.OrdinalIgnoreCase))
+                {
+                    var names = line.Substring(7).Split(',').Select(x => x.Trim().ToLowerInvariant()).ToList();
+                    if (names.Contains("start") && names.Contains("end") && names.Contains("text")) { start = names.IndexOf("start"); end = names.IndexOf("end"); words = names.IndexOf("text"); }
+                }
+                if (!line.StartsWith("Dialogue:", StringComparison.OrdinalIgnoreCase)) continue;
+                var p = line.Substring(9).Split(new[] { ',' }, words + 1); double a, b;
+                if (p.Length <= words || !AssTime(p[start], out a) || !AssTime(p[end], out b)) continue;
+                if (Regex.IsMatch(p[words], @"\\p[1-9]")) continue;              // a drawing, not words
+                string t = Regex.Replace(p[words], @"\{[^}]*\}", "").Replace("\\N", "\n").Replace("\\n", "\n").Replace("\\h", " ").Trim();
+                if (t.Length > 0) cues.Add(Tuple.Create(a, b, t));
+            }
+            return Vtt(cues.OrderBy(c => c.Item1));
+        }
+        static bool AssTime(string s, out double seconds)
+        {
+            var m = Regex.Match(s, @"^\s*(\d+):(\d\d):(\d\d(?:\.\d+)?)\s*$"); seconds = 0;
+            if (m.Success) seconds = int.Parse(m.Groups[1].Value) * 3600 + int.Parse(m.Groups[2].Value) * 60 + double.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture);
+            return m.Success;
+        }
+        /// <summary>{100}{150}First|Second: numbers of pictures. The first line may say how many there are in a second.</summary>
+        static string MicroDvd(string text)
+        {
+            double fps = 23.976; var cues = new List<Tuple<double, double, string>>();
+            foreach (Match m in Regex.Matches(text, @"^\{(\d+)\}\{(\d*)\}(.*)$", RegexOptions.Multiline))
+            {
+                double a = double.Parse(m.Groups[1].Value), b = m.Groups[2].Value == "" ? a + fps * 4 : double.Parse(m.Groups[2].Value), f; string t = m.Groups[3].Value.Trim();
+                if (a <= 1 && double.TryParse(t.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out f)) { if (f > 10 && f < 100) fps = f; continue; }
+                t = Regex.Replace(t, @"\{[^}]*\}", "").Replace("|", "\n");
+                if (t.Length > 0) cues.Add(Tuple.Create(a / fps, b / fps, t));
+            }
+            return Vtt(cues);
+        }
+        static string Vtt(IEnumerable<Tuple<double, double, string>> cues)
+        {
+            var s = new StringBuilder("WEBVTT\n\n");
+            foreach (var c in cues) s.Append(Clock(c.Item1)).Append(" --> ").Append(Clock(c.Item2)).Append('\n').Append(Regex.Replace(c.Item3, @"\n\s*\n", "\n")).Append("\n\n");
+            return s.ToString();
+        }
+        static string Clock(double t) { return TimeSpan.FromMilliseconds(Math.Round(t * 1000)).ToString(@"hh\:mm\:ss\.fff"); }
+
         /// <summary>UTF-8/UTF-16 when valid, otherwise Windows Arabic or Western depending on how much is not plain ASCII.</summary>
         static string Decode(byte[] b)
         {
@@ -325,14 +382,14 @@ namespace EllieForPC
     {
         public const int FirstPort = 47810;
         public string Name = Environment.MachineName;
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
         [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint flags);
 
         public int Port { get; private set; }
         public string Code { get; private set; }
         public event Action Changed;       // code or list of TVs changed
 
-        readonly Config config; readonly Library library; readonly Thumbnails thumbs;
+        readonly Config config; readonly Library library; readonly Thumbnails thumbs; readonly Frames frames = new Frames();
         readonly SemaphoreSlim slots = new SemaphoreSlim(64);
         TcpListener listener;
         int wrongCodes; DateTime lockedUntil;
@@ -415,7 +472,7 @@ namespace EllieForPC
             string token; q.TryGetValue("t", out token);
             if (!Allowed(token)) { Json(o, 401, new { error = "not paired" }, head); return; }
 
-            var m = Regex.Match(path, @"^/ellie/(library|video|thumb|sub)(?:/([a-z0-9]+)(?:\.\w+)?)?$");
+            var m = Regex.Match(path, @"^/ellie/(library|video|thumb|frame|details|sub)(?:/([a-z0-9]+)(?:\.\w+)?)?$");
             if (!m.Success) { Error(o, 404, head); return; }
             string id = m.Groups[2].Value; Video v; Sub s;
             switch (m.Groups[1].Value)
@@ -425,6 +482,14 @@ namespace EllieForPC
                 case "thumb":
                     byte[] jpg = library.ById.TryGetValue(id, out v) ? thumbs.Get(v) : null;
                     if (jpg == null) Error(o, 404, head); else Send(o, 200, "image/jpeg", jpg, head, "Cache-Control: max-age=86400\r\n");
+                    return;
+                case "frame":
+                    string at; int second; q.TryGetValue("at", out at);
+                    byte[] shot = library.ById.TryGetValue(id, out v) && int.TryParse(at, out second) ? frames.Get(v, second) : null;
+                    if (shot == null) Error(o, 404, head); else Send(o, 200, "image/jpeg", shot, head, "Cache-Control: max-age=86400\r\n");
+                    return;
+                case "details":
+                    if (library.ById.TryGetValue(id, out v)) Json(o, 200, new { tracks = Tracks.Read(v.Path) }, head); else Error(o, 404, head);
                     return;
                 default:
                     if (!library.SubById.TryGetValue(id, out s) || !File.Exists(s.Path) || new FileInfo(s.Path).Length > 5000000) { Error(o, 404, head); return; }
@@ -471,7 +536,7 @@ namespace EllieForPC
         {
             Json(o, 200, new
             {
-                name = Name, scanning = library.Scanning, shared = config.folders.Count,
+                name = Name, frames = true, scanning = library.Scanning, shared = config.folders.Count,
                 folders = library.Folders.Select(f => new { id = f.Id, name = f.Name }),
                 videos = library.Videos.Select(v => new { id = v.Id, name = v.Name, folder = v.FolderId, size = v.Size, added = (long)(v.Modified - new DateTime(1970, 1, 1)).TotalSeconds,
                     ext = Path.GetExtension(v.Path).TrimStart('.').ToLowerInvariant(), subs = v.Subs.Select(s => new { id = s.Id, label = s.Label, lang = s.Lang }) })

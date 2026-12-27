@@ -5,12 +5,12 @@
  * If the PC later gets another address, it is found again by its id. */
 (function () {
   'use strict';
-  var IPTV = window.IPTV, u = IPTV.util, Store = IPTV.Store;
+  var IPTV = window.IPTV, T = IPTV.t, u = IPTV.util, Store = IPTV.Store;
   var PORT = 47810, PARALLEL = 40, PROBE_MS = 1500;
   var lib = null, libAt = 0, byId = {}, okAt = 0;
 
   function err(msg, code) { var e = new Error(msg); e.userMessage = msg; e.code = code; return e; }
-  function offline() { return err('Check that the PC is on, that Ellie for PC is running, and that the PC and the TV are on the same network.', 'offline'); }
+  function offline() { return err(T('Check that the PC is on, that Ellie for PC is running, and that the PC and the TV are on the same network.'), 'offline'); }
   function withPort(a) { return a.indexOf(':') < 0 ? a + ':' + PORT : a; }
 
   /** XMLHttpRequest because older TVs cannot cancel a fetch(). */
@@ -21,10 +21,10 @@
       x.timeout = ms || 8000;
       x.onload = function () {
         if (x.status === 200) { resolve(x.responseText); return; }
-        if (x.status === 401) reject(err('This TV was disconnected on the PC. Connect it again with a new code.', 'unpaired'));
-        else if (x.status === 403) reject(err('That code is not right. Check the code shown on your PC.', 'code'));
-        else if (x.status === 429) reject(err('Too many wrong codes. Wait 30 seconds, then use the new code shown on your PC.', 'code'));
-        else reject(err('Your PC answered with an error (' + x.status + ').'));
+        if (x.status === 401) reject(err(T('This TV was disconnected on the PC. Connect it again with a new code.'), 'unpaired'));
+        else if (x.status === 403) reject(err(T('That code is not right. Check the code shown on your PC.'), 'code'));
+        else if (x.status === 429) reject(err(T('Too many wrong codes. Wait 30 seconds, then use the new code shown on your PC.'), 'code'));
+        else reject(err(T('Your PC answered with an error ({0}).', x.status)));
       };
       x.onerror = x.ontimeout = function () { reject(offline()); };
       x.send();
@@ -110,7 +110,7 @@
     /** Make sure the PC answers; when it moved to another address, find it again. */
     connect: function () {
       var l = Store.pc();
-      if (!l) return Promise.reject(err('No PC is connected.', 'unpaired'));
+      if (!l) return Promise.reject(err(T('No PC is connected.'), 'unpaired'));
       if (Date.now() - okAt < 60000) return Promise.resolve(l);
       function found(i) { okAt = Date.now(); if (i.address !== l.address || i.name !== l.name) { l.address = i.address; l.name = i.name; Store.setPc(l); } return l; }
       return probe(l.address, 4000).then(function (i) { if (i.id !== l.id) throw offline(); return found(i); }).catch(function () {
@@ -135,6 +135,10 @@
     },
 
     url: function (kind, id, ext) { var l = Store.pc(); return l ? 'http://' + l.address + '/ellie/' + kind + '/' + id + '.' + ext + '?t=' + l.token : ''; },
+    /** Picture of a video at a time, for the timeline; '' with an older Ellie for PC. */
+    frame: function (id, at) { return Store.pc() && (!lib || lib.frames) ? PC.url('frame', id, 'jpg') + '&at=' + at : ''; },
+    /** [{type: 'video'|'audio'|'text', format, lang, name}] */
+    tracks: function (id) { var l = Store.pc(); return l ? getJSON(l.address, 'details/' + id + '.json?t=' + l.token).then(function (d) { return d.tracks || []; }) : Promise.reject(offline()); },
     thumb: function (id) { return PC.url('thumb', id, 'jpg'); }
   };
 

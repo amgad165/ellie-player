@@ -18,7 +18,9 @@ Part of the app (1.0.2 and newer). It needs the free program **Ellie for PC** on
 - PC and TV must be on the same home network. It does not work over the internet.
 - The PC must be on, with the program running, while you watch.
 - Videos are sent as they are, so the TV must support the format. MP4 is safest, MKV often works, old AVI may not.
-- Subtitles: a `.srt` or `.vtt` file next to the video with the same name, for example `Movie.mp4` and `Movie.ar.srt`.
+- Subtitles: a `.srt`, `.vtt`, `.ass`, `.ssa` or text `.sub` file next to the video with the same name, for example `Movie.mp4` and `Movie.ar.srt`.
+- Preview pictures: move along the timeline and the TV shows a picture of that place. This needs Ellie for PC 1.1.0, and works for the formats that Windows itself can play.
+- No sound? The TV says so when the file has DTS, Dolby TrueHD or another sound format that many LG TVs cannot play. Options > Video details shows the formats.
 
 ## If it does not work
 | Problem | Try |

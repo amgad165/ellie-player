@@ -29,7 +29,7 @@ require('./harness').run(5182, 9334, async ({ sleep, check: report, ev, key, typ
   // play with subtitles
   check('movie is focused', /The Movie \(2019\)/.test(await ev(focus)), await ev(focus)); await key(OK);
   check('PC video plays', await until(playing)); check('subtitle is shown', await until(`${sub}.length>0`), await ev(sub)); await look('pc-player');
-  await key(DOWN); await key(RIGHT, 6); check('subtitle button is there', /Subtitles/.test(await text('.osd .btn.focused')), await text('.osd .controls')); await key(OK);
+  await key(DOWN); await key(RIGHT, 9); await key(LEFT); check('subtitle button is there', /Subtitles/.test(await text('.osd .btn.focused')), await text('.osd .controls')); await key(OK);
   check('subtitle files are listed', /Off.*Arabic.*English/.test(await text('#player-panel'))); await look('pc-subs');
   await key(DOWN); const chosen = await text('#player-panel .row.focused'); await key(OK);
   check('choosing a subtitle works', await until(/English/.test(chosen) ? `/^Hello from the PC$/.test(${sub})` : `/مرحبا/.test(${sub})`), [chosen, await ev(sub)]);

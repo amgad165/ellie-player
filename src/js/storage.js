@@ -40,7 +40,7 @@
     deleteProfile: function (id) {
       write('profiles', Store.profiles().filter(function (p) { return p.id !== id; }));
       ['fav.', 'resume.', 'history.', 'watched.', 'view.', 'searches.', 'account.'].forEach(function (k) { delete mem[k + id]; localStorage.removeItem(PREFIX + k + id); });
-      IPTV.Cache.drop(id);
+      IPTV.Cache.drop(id); IPTV.Subs.forget(id);
       if (Store.activeId() === id) Store.setActive(null);
     },
     /* ---- last known account of a playlist, so the app can open before the provider has answered ---- */
@@ -53,13 +53,28 @@
     pc: function () { return read('pc', null); },
     setPc: function (p) { write('pc', p); },
 
+    /* ---- online subtitles (subtitles.js): own account {user, pass, token, at, host}, and the videos that have saved subtitles, newest first ---- */
+    subsAccount: function () { return read('subsaccount', null); },
+    setSubsAccount: function (a) { write('subsaccount', a); },
+    /** Adds a video and returns the ones that are too old to keep; without a key: forgets and returns all. */
+    subsKeys: function (pid, key, keep) {
+      var all = read('subs.' + pid, []);
+      if (!key) { delete mem['subs.' + pid]; localStorage.removeItem(PREFIX + 'subs.' + pid); return all; }
+      all = [key].concat(all.filter(function (k) { return k !== key; }));
+      write('subs.' + pid, all.slice(0, keep));
+      return all.slice(keep);
+    },
+
     /* ---- settings ---- */
     settings: function () {
       var s = read('settings', {});
       return {
         liveFormat: s.liveFormat || 'm3u8',          // 'm3u8' or 'ts'
         sort: s.sort || 'list', prefer4k: !!s.prefer4k,     // order of movies and series; last picked version
-        subsOff: !!s.subsOff, subsLang: s.subsLang || '',   // last subtitle choice
+        subsOff: !!s.subsOff, subsLang: s.subsLang || '', subsFind: s.subsFind || 'ar,en',   // (subsFind: languages to search online)
+        // last subtitle choice
+        picture: s.picture || 'fit', pictureLive: s.pictureLive || 'fit', audioLang: s.audioLang || '',      // player options
+        subsSize: s.subsSize || 'm', subsColor: s.subsColor || 'white', subsBack: s.subsBack || 'none', subsPlace: s.subsPlace || 'low',
         hideAdult: !Store.adultUnlocked
       };
     },
@@ -109,7 +124,7 @@
       list.unshift({ ts: Date.now(), item: slim(item), ep: ep || null });
       write('history.' + pid, list.filter(function (x) { var k = x.item.type === 'live' ? 'live' : 'other'; return ++kept[k] <= (k === 'live' ? 30 : 100); }));
     },
-    clearHistory: function (pid) { ['history.', 'resume.', 'watched.', 'searches.'].forEach(function (k) { delete mem[k + pid]; localStorage.removeItem(PREFIX + k + pid); }); },
+    clearHistory: function (pid) { IPTV.Subs.forget(pid); ['history.', 'resume.', 'watched.', 'searches.'].forEach(function (k) { delete mem[k + pid]; localStorage.removeItem(PREFIX + k + pid); }); },
 
     /* ---- watched to the end: key ('vod:1' or 'ep:7') -> time ---- */
     isWatched: function (pid, key) { return !!read('watched.' + pid, {})[key]; },
@@ -135,7 +150,7 @@
   /** Keep only what is needed to show/play an item later (localStorage is small). */
   function slim(item) {
     return { type: item.type, id: item.id, name: item.name, title: item.title, img: item.img, cat: item.cat, rating: item.rating,
-      num: item.num, ext: item.ext, url: item.url, epg: item.epg, adult: item.adult };
+      num: item.num, ext: item.ext, url: item.url, epg: item.epg, adult: item.adult, arch: item.arch };
   }
   Store.slim = slim;
 

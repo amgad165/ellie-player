@@ -3,6 +3,11 @@
 **Title:** Ellie Player
 **Short (max 60):** Play your own playlist and the videos on your PC
 
+**Changes when 1.4.0 is sent** (the texts below belong to 1.0.2):
+- Add: "Search online for Arabic and English subtitles. Subtitles provided by OpenSubtitles.com." / "ابحث عن ترجمة عربية وإنجليزية من الإنترنت. الترجمة مقدمة من OpenSubtitles.com." (the credit is required)
+- Add: "Picture size, subtitle style, sleep timer, and past programs when your provider supports them." / "حجم الصورة وشكل الترجمة ومؤقت النوم، والبرامج السابقة إذا كان مزود الخدمة يدعمها."
+- Arabic text: remove the sentence that the interface is in English
+
 ## English
 Ellie Player is a media player for your own IPTV playlist. Add an Xtream Codes login or an M3U link, and your channels, movies and series are organized in one simple screen made for the TV remote.
 

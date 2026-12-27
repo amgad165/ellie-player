@@ -57,7 +57,7 @@ require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, sleep, check, cd
   await mouse('mouseMoved', 700, 300); await clickOn('.osd-back'); check('Back button leaves the player', await ev(`!IPTV.Player.isOpen()`));
   check('resume offered', /Resume/.test(await ev(focus)), await ev(focus));
   await key(BACK, 3); await sleep(1500); check('home again', await ev(screenName) === 'home');
-  check('Home offers to resume', /Resume, \d+ min left/.test(await ev(`document.querySelector('.hero').textContent`))); await key(UP); await key(DOWN); await shot('1-home');
+  check('Home offers to resume', /Resume, (\d+ h )?\d+ min left/.test(await ev(`document.querySelector('.hero').textContent`))); await key(UP); await key(DOWN); await shot('1-home');
   await key(OK); check('Resume on Home continues the movie', await until(`document.getElementById('video').currentTime>60&&${playing}`, 60000));
   await key(BACK); check('back on Home after playing', await ev(screenName) === 'home' && await ev(`!IPTV.Player.isOpen()`));
 

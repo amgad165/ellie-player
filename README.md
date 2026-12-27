@@ -4,7 +4,7 @@ A "bring your own playlist" IPTV player for LG TVs, similar to IPTV Smarters. Th
 Xtream Codes login (server, username, password) or the M3U link they got from their IPTV provider.
 The app then organizes Live TV, Movies and Series and plays them. **The app ships no content.**
 
-## Features (v1.1)
+## Features (v1.4)
 - Xtream Codes login (account status and expiry) and M3U playlists; several saved playlists
 - Live TV: categories, channel list, guide panel, favorites (yellow key); in the player: OK = channel list over the video, ▲▼ / CH+/- zapping, number keys
 - Movies: poster grid, details (plot, year, genre, rating, cast), 4K / HD choice, resume / play from start, watched marks, favorites
@@ -12,9 +12,14 @@ The app then organizes Live TV, Movies and Series and plays them. **The app ship
 - Search while typing, with an English / Arabic keyboard: ignores word order, symbols and small typing mistakes; recent searches
 - Player: 10-second jumps, faster while holding a key; number keys jump to 0-90 %; Up opens "Go to" with a stop every few minutes; audio/subtitle choice when the TV reports tracks,
   automatic reconnect for up to 5 minutes (last picture stays, continues at the same second), and error messages with a next step
-- My PC: videos from Windows PC folders through Ellie for PC (`pc/`): found on the network by itself, 6-digit pairing code, thumbnails, .srt/.vtt subtitles, resume
+- Player options (Options button, or Right on a channel): picture shape (Original, Zoom, Stretch), audio language remembered for the next videos, subtitle style, sleep timer, repeat, video details
+- Live TV: 0 goes to the last channel and back; past programs when the Xtream provider keeps them
+- My PC: videos from Windows PC folders through Ellie for PC (`pc/`): found on the network by itself, 6-digit pairing code, thumbnails, .srt/.vtt/.ass/.ssa/.sub subtitles, preview pictures on the timeline, resume
+- Online subtitles from OpenSubtitles.com in Arabic and English for movies, episodes and PC videos: exact match by file for PC videos, timing correction, kept on the TV (needs a key, see `docs/5-online-subtitles.md`)
+- Categories a provider names in two languages show only the half in the language of the app
 - Home: Continue watching, favorite and recent channels, new movies and series, top rated, recently watched
 - Lists are saved on the TV: the app opens at once and updates in the background; sections reopen where the user left them
+- English and Arabic, mirrored from right to left; follows the TV language, or choose it on the first page or in Settings
 - Settings: live format (HLS `.m3u8` / MPEG-TS `.ts`, with automatic fallback), adult categories hidden until a parental PIN is entered
 - Remote: arrows/OK/BACK (461), media keys, and Magic Remote pointer (hover + click)
 - Runs on webOS 4.0+ (2018 TVs): plain ES2015, no build step, no dependencies in the app
@@ -23,11 +28,13 @@ The app then organizes Live TV, Movies and Series and plays them. **The app ship
 ```
 src/            the packaged app (this folder becomes the .ipk)
   appinfo.json  webOS manifest. Change "id" before the first store submission; it can't change later
+  js/i18n.js    English and Arabic texts; css/app-rtl.css is made by tools/make-rtl.js
   js/api.js     Xtream + M3U sources (same interface)
   js/pc.js      finds, pairs with and reads the PC; js/pc-screens.js is its page
   js/nav.js     remote-control spatial navigation
   js/player.js  full-screen player and OSD
   js/library.js lists saved on the TV, name clean-up, search
+  js/subtitles.js  online subtitles: search, sign-in, download, saved ones
   js/list.js    long lists and grids: draws only what is visible
   js/home.js, js/search.js   Home and Search; js/screens.js has all other screens
   js/app.js     screen stack, key handling, login flow

@@ -1,5 +1,6 @@
 /* The provider's lists, prepared for a TV: saved on the TV, cleaned up, and searchable.
- *   IPTV.text     norm() makes names comparable, parse() reads "4K", "dubbed"... out of a title
+ *   IPTV.text     norm() makes names comparable, parse() reads "4K", "dubbed"... out of a title,
+ *                 catNames() shortens names written in two languages
  *   IPTV.Cache    one saved text per playlist and type (IndexedDB; localStorage is too small)
  *   IPTV.Library  get(type) -> Promise<{cats, items}>; copies of one movie share item.group
  *   IPTV.search   ranked search that forgives word order, symbols and small typing mistakes
@@ -38,7 +39,27 @@
     t = t.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-_|]+|[\s\-_|]+$/g, '');
     return norm(t) ? { title: t, tags: tags } : { title: String(name || '').trim(), tags: [] };   // a movie called "Cam"
   }
-  IPTV.text = { norm: norm, parse: parse };
+  /** Providers write a category twice: "NETFLIX 2026 | نتفلكس". Gives {id: the half in the language of the app, with its numbers}. */
+  var ARABIC = /[\u0600-\u06ff]/, LATIN = /[a-z]/i;
+  var KEEP = [['ramadan', 'رمضان'], ['cartoon', 'كرتون']];     // often written in one language only
+  function catNames(cats) {
+    var out = {}, used = {}, mine = IPTV.rtl ? ARABIC : LATIN, other = IPTV.rtl ? LATIN : ARABIC;
+    function short(name) {
+      var parts = name.split('|').map(function (p) { return p.trim(); }).filter(Boolean);
+      var keep = parts.filter(function (p) { return mine.test(p) || !other.test(p); });
+      if (keep.length === parts.length || !keep.some(function (p) { return mine.test(p); })) return name;
+      var s = keep.join(' ');
+      parts.forEach(function (p) {
+        if (keep.indexOf(p) < 0) p.split(/\s+/).forEach(function (w) { if (/\d/.test(w) && s.indexOf(w) < 0) s += ' ' + w; });
+      });
+      KEEP.forEach(function (w) { if (norm(name).indexOf(w[0]) >= 0 && norm(s).indexOf(IPTV.rtl ? w[1] : w[0]) < 0) s = (IPTV.rtl ? w[1] : w[0]) + ' ' + s; });
+      return s;
+    }
+    cats.forEach(function (c) { var s = short(c.name), k = norm(s); used[k] = (used[k] || 0) + 1; out[c.id] = s; });
+    cats.forEach(function (c) { if (used[norm(out[c.id])] > 1) out[c.id] = c.name; });     // two would look the same: full names
+    return out;
+  }
+  IPTV.text = { norm: norm, parse: parse, catNames: catNames };
 
   /* ======================= saved lists ======================= */
   var dbp = null;
@@ -69,12 +90,13 @@
   var Cache = {
     get: function (k) { return store('readonly', function (s) { return s.get(k); }); },
     set: function (k, v) { return store('readwrite', function (s) { s.put(v, k); return null; }); },
+    del: function (k) { return store('readwrite', function (s) { s.delete(k); return null; }); },
     drop: function (id) { return store('readwrite', function (s) { ['live', 'vod', 'series'].forEach(function (t) { s.delete(id + '.' + t); }); return null; }); }
   };
   IPTV.Cache = Cache;
 
   /* Saved as rows without field names, which is about half the size. */
-  var FIELDS = ['id', 'name', 'img', 'cat', 'num', 'rating', 'ext', 'added', 'year', 'epg', 'url', 'kind'];
+  var FIELDS = ['id', 'name', 'img', 'cat', 'num', 'rating', 'ext', 'added', 'year', 'epg', 'url', 'kind', 'arch'];
   function pack(d) {
     return JSON.stringify({ v: 1, ts: d.ts, cats: d.cats, rows: d.items.map(function (it) {
       var r = FIELDS.map(function (f) { return it[f] === undefined || it[f] === '' ? null : it[f]; });
