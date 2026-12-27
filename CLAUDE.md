@@ -6,7 +6,8 @@ Step-by-step guides: `docs/1-start-at-home.md` (new PC, next steps), `docs/2-lg-
 
 ## State on 2026-12-27
 - Version **1.0.2** was **submitted to LG on 2026-12-24**; status "QA Request". The result appears in Seller Lounge (Applications).
-  While it is in review, keep the demo list and the website online and unchanged: LG's testers use them.
+  While it is in review, keep the demo list unchanged and the website online: LG's testers use them.
+  The website was updated on 2026-12-27 on the owner's request (Ellie for PC 1.1.0, new logo, privacy policy); app 1.0.2 was tested with that PC program first.
   Three-month block: five rejections in a row, or a third submission with the same problems. So fix every listed reason before resubmitting.
 - The final "Do you want to request QA?" pop-up only works in a normal browser, not in Claude's browser panel.
 - Self-check list: 41 Pass on the owner's word (2026-12-24, "i have tested, pass all of them"), 12 N/A (the 11 in
@@ -44,8 +45,8 @@ Step-by-step guides: `docs/1-start-at-home.md` (new PC, next steps), `docs/2-lg-
   Whole sentences only, never pieces joined with +. The Arabic was written by Claude: a native speaker should read it once.
 - **Arabic layout:** `src/css/app-rtl.css` is made from `app.css` by `node tools/make-rtl.js` (run it after every change of app.css; `npm run package` does it too).
   Start a rule's body with `/* ltr */` to keep it unmirrored. In lists and `Nav.move`, left = start of the line, right = its end; the player timeline always runs left to right.
-- **Logo:** `tools/make-icons.js` draws all icons and `store/logo.svg`; the same shape is in `brandPanel()` in `screens.js`. The public website still has the old
-  icon: replace `store/website/icon.png` and the public copy only after the review.
+- **Logo:** `tools/make-icons.js` draws all icons and `store/logo.svg`; the same shape is in `brandPanel()` in `screens.js`. The public website has
+  the new logo since 2026-12-27.
 - **Online subtitles** (`subtitles.js`, screens in `player.js`): hidden until `config.js` has the OpenSubtitles key (`docs/5-online-subtitles.md`). Order of the search: exact file (PC videos only: reading a
   provider's file would use the only allowed connection), TMDB number of the provider, name and year, name. Saved subtitles are in IndexedDB. `tools/test-subtitles.js` uses a stand-in on port 5197:
   tests must never call the real service.
@@ -66,10 +67,10 @@ Step-by-step guides: `docs/1-start-at-home.md` (new PC, next steps), `docs/2-lg-
 
 ## Open
 - Player options never seen on a real TV: picture shapes with a wide film, switching audio, past programs with a real provider, preview pictures from a real PC with large MKV files
-- Online subtitles: key added and one real search and download done on the PC on 2026-12-27; not tried on a TV. The service refuses headless Chrome (its user agent), so check the real service in a normal browser. Before the upload copy `store/privacy-policy.html` to the public website and add the credit to the store description
+- Online subtitles: key added and one real search and download done on the PC on 2026-12-27; not tried on a TV. The service refuses headless Chrome (its user agent), so check the real service in a normal browser. The new privacy policy is online. Before the upload add the credit to the store description
 - Wait for the LG review result (about January 7 to 14, 2027); meanwhile test 1.4.0 on a real TV (`docs/3-install-on-my-tv.md`)
 - Upload 1.4.0 with both packages after LG answers; the UX document, the store pictures and the store icon (`store/icon-400.png`) must be remade or replaced for 1.4.0, add Arabic as a language, and the privacy page must
-  say that lists, history and searches are saved on the TV (change the public website only after the review)
+  say that lists, history and searches are saved on the TV (online since 2026-12-27)
 - Smoothness, memory use and the "last picture stays" effect of 1.4.0 were only seen on a PC, never on a TV
 - LG account country should be Egypt (the site showed GB); search the name "Ellie" in the LG store and trademarks
 - Real Xtream login tested on 2026-12-27 in the browser on the PC (user typed the login): account, 12,663 channels, 20,300 movies, 8,501 series and series details load; 2 of 4 channels (m3u8) and 4 of 4 movies (mp4, mkv) played. One series episode failed: it is an MPEG-TS file named .mp4, which Chrome on a PC cannot play; not tried on a TV. Never write the login or server here.

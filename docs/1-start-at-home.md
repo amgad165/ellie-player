@@ -39,6 +39,6 @@ Already cloned? Run `git pull`, then `npm install`.
 ## For the agent
 - The owner wants simple words, short steps, and to discuss a new feature before it is built.
 - The owner types every password, passphrase and sign-in.
-- Do not change the demo list or the website (`amgad165/ellie`) while LG is reviewing.
+- Do not change the demo list (`amgad165/ellie`, `test.m3u`) while LG is reviewing, and keep the website online.
 - Do not write Pass in a test list for something nobody has seen working.
 - At the end of a work session, commit and push if the owner agrees, so both PCs stay the same. Pull before starting.
