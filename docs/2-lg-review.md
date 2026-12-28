@@ -2,11 +2,12 @@
 
 ## State on 2026-12-28
 - The owner cancelled the review of 1.0.2 (it still said QA Request).
-- The draft in Seller Lounge now holds **1.6.0**: both packages, new name, icon, six pictures, English and Arabic texts, version, UX document and note for the testers.
+- The request in Seller Lounge holds **1.6.0**: both packages, new name, icon, six pictures, English and Arabic texts, version, UX document and note for the testers.
 - Service Info > Shared Data is **Yes / Etc.**, because the online subtitle search sends the video name to OpenSubtitles.com.
 - The website shows the new name and Ellie for PC 1.1.1.
-- Not submitted yet. The self-check list still holds the answers given for 1.0.2: the owner must check them for 1.6.0.
-  Numbers **41** (change language) and **44** (full/original screen) were N/A, but 1.6.0 has both functions.
+- **The owner submitted 1.6.0 on 2026-12-28.** Status right after: **App Packaging Request**.
+- Self-check list: the draft first held the answers given for 1.0.2. Numbers 41 (change language) and 44 (full/original screen) were N/A there,
+  although 1.6.0 has both functions. The owner handled the list; what was finally sent was not checked by Claude.
 - 1.6.0 was not tested on a real TV before this.
 
 ## What was submitted before (cancelled)

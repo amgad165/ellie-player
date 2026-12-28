@@ -5,9 +5,9 @@ Consumer IPTV player for LG TVs, published by the owner as an individual seller 
 Step-by-step guides: `docs/1-start-at-home.md` (new PC, next steps), `docs/2-lg-review.md`, `docs/3-install-on-my-tv.md`, `docs/4-my-pc-streaming.md`, `docs/5-online-subtitles.md`.
 
 ## State on 2026-12-27
-- Version **1.0.2** was **submitted to LG on 2026-12-24**; status "QA Request". The result appears in Seller Lounge (Applications).
+- Version **1.6.0** was **submitted to LG on 2026-12-28** (1.0.2 of 2026-12-24 was cancelled for it). The result appears in Seller Lounge (Applications).
   While it is in review, keep the demo list unchanged and the website online: LG's testers use them.
-  The website was updated on 2026-12-27 on the owner's request (Ellie for PC 1.1.0, new logo, privacy policy); app 1.0.2 was tested with that PC program first.
+  The website was updated on 2026-12-28 for 1.6.0 (new name and logo, Ellie for PC 1.1.1).
   Three-month block: five rejections in a row, or a third submission with the same problems. So fix every listed reason before resubmitting.
 - The final "Do you want to request QA?" pop-up only works in a normal browser, not in Claude's browser panel.
 - Self-check list: 41 Pass on the owner's word (2026-12-24, "i have tested, pass all of them"), 12 N/A (the 11 in
@@ -40,7 +40,7 @@ Step-by-step guides: `docs/1-start-at-home.md` (new PC, next steps), `docs/2-lg-
 
 ## Things to know about 1.6.0
 - Copies of a movie are joined only when the name and also the poster or the rating agree: different films share names (The Karate Kid).
-- `npm test` rewrites `store/screenshots`. The pictures in Git belong to the submitted 1.0.2: do not commit new ones before 1.6.0 is sent.
+- `npm test` rewrites `store/screenshots`. The pictures in Git belong to the submitted 1.6.0: do not commit new ones for a change that is not sent yet.
 - **Texts:** write every text as `T('English text')`, with `{0}` for values, and add the Arabic to `src/js/i18n.js`; `tools/test-arabic.js` fails when one is missing.
   Whole sentences only, never pieces joined with +. The Arabic was written by Claude: a native speaker should read it once.
 - **Arabic layout:** `src/css/app-rtl.css` is made from `app.css` by `node tools/make-rtl.js` (run it after every change of app.css; `npm run package` does it too).
@@ -78,7 +78,7 @@ Step-by-step guides: `docs/1-start-at-home.md` (new PC, next steps), `docs/2-lg-
 - Audio tracks: `audioTracks[i].enabled` works from webOS 3.0; LG warns that the sound is muted when no track is enabled.
 
 ## Open
-- 2026-12-28: the owner cancelled the 1.0.2 review; the draft at LG holds 1.6.0 and waits for the owner's self-check list and SUBMIT (`docs/2-lg-review.md`). The website already shows 1.6.0
+- 2026-12-28: the owner cancelled the 1.0.2 review and submitted 1.6.0 the same day; status App Packaging Request (`docs/2-lg-review.md`). Keep the website and `test.m3u` online during the review. The website already shows 1.6.0
 - 2026-12-28: the owner tested 1.4 on their own TV at home and it "worked well" (no details: which parts, which TV model). New since then and not yet seen on a TV: the BACK rule, themes, Christmas, Classic and Simple
 - Themes and layouts were never seen on a real TV
 - Player options never seen on a real TV: picture shapes with a wide film, switching audio, past programs with a real provider, preview pictures from a real PC with large MKV files

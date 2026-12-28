@@ -41,7 +41,7 @@ every row needs Pass or N/A, and a wrong N/A is a rejection reason.
   - 43, 45-47, 49-51: movies, live channels, seek, replay, resume
 
 ## D. Seller Lounge (seller.lgappstv.com)
-**1.0.2 was submitted on 2026-12-24; see `docs/2-lg-review.md`.** How the draft was filled: saved with images, country, texts, Service Info (Entertainment/Etc, version 1.0.2, 12+, no adult content,
+**1.6.0 replaced it on 2026-12-28 (submitted by the owner). The history of 1.0.2:** **1.0.2 was submitted on 2026-12-24; see `docs/2-lg-review.md`.** How the draft was filled: saved with images, country, texts, Service Info (Entertainment/Etc, version 1.0.2, 12+, no adult content,
 no data collected, privacy link, support e-mail), Feature Info (no special hardware, both remotes) and Test Info (UX document, tester note,
 no billing, no ads, no Geo IP block).
 The draft has 1.0.2 since 2026-12-23: package, app version, UX document, and a tester note that points to Try the demo (replaced with the Modify button in File Upload, which lets you set the version yourself).
@@ -56,5 +56,5 @@ Notes from the submission:
 4. Paste the texts from `store/listing.md`.
 5. Geo-block: LG's checklist says "Yes" gets a multi-region app rejected.
 6. Data safety: no data collected, no third-party SDKs (true for this version; update it when payments are added).
-7. Attach the filled checklist and the UX scenario `store/ElliePlayer_UX_Scenario_1.0.2.ppt` (made by `tools/make-ux-doc.ps1` from LG's template; it sets the service area to Egypt).
+7. Attach the filled checklist and the UX scenario `store/ElliePlayer_UX_Scenario_1.6.0.ppt` (made by `tools/make-ux-doc.ps1` from LG's template; it sets the service area to Egypt).
 8. Submit. If LG rejects it, the reasons are listed; fix, raise the version number, resubmit.
