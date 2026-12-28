@@ -1,6 +1,15 @@
 # LG review
 
-## What was submitted
+## State on 2026-12-28
+- The owner cancelled the review of 1.0.2 (it still said QA Request).
+- The draft in Seller Lounge now holds **1.6.0**: both packages, new name, icon, six pictures, English and Arabic texts, version, UX document and note for the testers.
+- Service Info > Shared Data is **Yes / Etc.**, because the online subtitle search sends the video name to OpenSubtitles.com.
+- The website shows the new name and Ellie for PC 1.1.1.
+- Not submitted yet. The self-check list still holds the answers given for 1.0.2: the owner must check them for 1.6.0.
+  Numbers **41** (change language) and **44** (full/original screen) were N/A, but 1.6.0 has both functions.
+- 1.6.0 was not tested on a real TV before this.
+
+## What was submitted before (cancelled)
 - Ellie Player **1.0.2**, on **2026-12-24**, for **4K TVs in Egypt only**. App id `com.ellieplayer.app`, seller AmgadTech.
 - Full HD TVs are not included. **1.6.0** adds them; it is ready in this repository but not uploaded.
 

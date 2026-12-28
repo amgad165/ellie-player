@@ -78,8 +78,7 @@ Step-by-step guides: `docs/1-start-at-home.md` (new PC, next steps), `docs/2-lg-
 - Audio tracks: `audioTracks[i].enabled` works from webOS 3.0; LG warns that the sound is muted when no track is enabled.
 
 ## Open
-- The owner wants 1.6.0 to replace 1.0.2 at LG (2026-12-28): cancel the review while it says "QA Request", then send 1.6.0. At the same time put
-  `store/website/` online (new name, logo, Ellie for PC 1.1.1); before that the website must keep matching 1.0.2
+- 2026-12-28: the owner cancelled the 1.0.2 review; the draft at LG holds 1.6.0 and waits for the owner's self-check list and SUBMIT (`docs/2-lg-review.md`). The website already shows 1.6.0
 - 2026-12-28: the owner tested 1.4 on their own TV at home and it "worked well" (no details: which parts, which TV model). New since then and not yet seen on a TV: the BACK rule, themes, Christmas, Classic and Simple
 - Themes and layouts were never seen on a real TV
 - Player options never seen on a real TV: picture shapes with a wide film, switching audio, past programs with a real provider, preview pictures from a real PC with large MKV files
