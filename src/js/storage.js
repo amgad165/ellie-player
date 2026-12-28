@@ -74,6 +74,7 @@
         subsOff: !!s.subsOff, subsLang: s.subsLang || '', subsFind: s.subsFind || 'ar,en',   // (subsFind: languages to search online)
         // last subtitle choice
         picture: s.picture || 'fit', pictureLive: s.pictureLive || 'fit', audioLang: s.audioLang || '',      // player options
+        theme: s.theme || 'midnight', layout: s.layout || 'cinema', xmasSkip: s.xmasSkip || 0,       // look.js
         subsSize: s.subsSize || 'm', subsColor: s.subsColor || 'white', subsBack: s.subsBack || 'none', subsPlace: s.subsPlace || 'low',
         hideAdult: !Store.adultUnlocked
       };

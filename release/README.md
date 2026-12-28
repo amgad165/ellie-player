@@ -1,7 +1,7 @@
-# Ready to install: version 1.4.0
+# Ready to install: version 1.5.0
 
-- `com.ellieplayer.app_1.4.0_uhd_1920x1080.ipk`: 4K TVs
-- `com.ellieplayer.app_1.4.0_fhd_1280x720.ipk`: Full HD TVs
+- `com.ellieplayer.app_1.5.0_uhd_1920x1080.ipk`: 4K TVs
+- `com.ellieplayer.app_1.5.0_fhd_1280x720.ipk`: Full HD TVs
 - `EllieForPC.exe`: Ellie for PC 1.1.0, for Windows 10 and 11
 
 How to install on a TV: `docs/3-install-on-my-tv.md` (use the files from this folder in place of `out/`).

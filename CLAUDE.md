@@ -14,8 +14,8 @@ Step-by-step guides: `docs/1-start-at-home.md` (new PC, next steps), `docs/2-lg-
   `store/tv-test-results.md` plus 23, adult content). Claude itself never saw video playback on a real TV.
 - The owner chose to submit for **4K (UHD) TVs only**. LG gives a 1920x1080 package to UHD models only; Full HD models need a second
   package with resolution 1280x720.
-- Version **1.4.0** is in this repository, **not uploaded** (it replaces 1.0.3, which was never sent): the Full HD package, plus new search,
-  Home rows, saved lists, watch history, "Go to" in the player, longer reconnecting, the Arabic interface, a new logo, online subtitles and the player options (see README). Upload only after LG answers about 1.0.2,
+- Version **1.5.0** is in this repository, **not uploaded** (it replaces 1.0.3, which was never sent): the Full HD package, plus new search,
+  Home rows, saved lists, watch history, "Go to" in the player, longer reconnecting, the Arabic interface, a new logo, online subtitles, the player options, color themes and three layouts (see README). Upload only after LG answers about 1.0.2,
   and add LG's fixes first if it was rejected. Tested on the PC at both sizes, not on any TV. The video element moved out of `#stage`,
   because LG says no CSS transform may affect the video area; this also changes the 4K package, so try both on a TV if possible.
 - Correction for the Self-check list: the app does have a parental PIN that hides adult categories of a playlist (Settings). Item 23 is N/A
@@ -38,9 +38,9 @@ Step-by-step guides: `docs/1-start-at-home.md` (new PC, next steps), `docs/2-lg-
 3. In Seller Lounge use the **Modify** button of the file's row in File Upload, then update Service Info (version) and Test Info (document).
    LG clears the Self-check list when the version changes.
 
-## Things to know about 1.4.0
+## Things to know about 1.5.0
 - Copies of a movie are joined only when the name and also the poster or the rating agree: different films share names (The Karate Kid).
-- `npm test` rewrites `store/screenshots`. The pictures in Git belong to the submitted 1.0.2: do not commit new ones before 1.4.0 is sent.
+- `npm test` rewrites `store/screenshots`. The pictures in Git belong to the submitted 1.0.2: do not commit new ones before 1.5.0 is sent.
 - **Texts:** write every text as `T('English text')`, with `{0}` for values, and add the Arabic to `src/js/i18n.js`; `tools/test-arabic.js` fails when one is missing.
   Whole sentences only, never pieces joined with +. The Arabic was written by Claude: a native speaker should read it once.
 - **Arabic layout:** `src/css/app-rtl.css` is made from `app.css` by `node tools/make-rtl.js` (run it after every change of app.css; `npm run package` does it too).
@@ -52,6 +52,9 @@ Step-by-step guides: `docs/1-start-at-home.md` (new PC, next steps), `docs/2-lg-
   tests must never call the real service.
 - **Channel changing:** when the account allows one device, a refused channel is tried again for up to 14 seconds after leaving the last one (`handover()` in `player.js`).
 - **Player options** (`openOptions()` in `player.js`): every choice is a panel made with `openRows()`; settings go through `Store.settings()`, which returns a fixed list: add new ones there.
+- **BACK in the player** (owner's rule, 2026-12-28): with the bar on the screen, whatever is going on in it, the first BACK only hides it; without the bar BACK leaves (`backKey()`). Tests leave with `leave()` from `harness.js`.
+- **Themes** (`look.js`, lists of variables at the top of `app.css`): never write a fixed color for backgrounds, accents or the focus; use the variables (`--ink-rgb` and others for transparent ones). Christmas is on by itself from December 20 to January 7 (owner's wish, 2026-12-28) unless another color is picked in that time (`xmasSkip` = year). Tests depend on the date only through `IPTV.look.season`.
+- **Layouts:** Cinema (default, must stay as it is), Classic (menu at the side, lists of names, `Info` panel) and Simple (few large buttons). `Content()` in `home.js` decides what Home shows for all three; `Browse()` has the variants of the lists. After a change of a screen run `tools/test-look.js`: it opens every screen in every layout, also in Arabic. LEFT opens the side menu, RIGHT returns (`nav.js`).
 - **Picture shape:** `placeVideo()` gives `#video` the shape of the film, because the TV ignores `object-fit`. `freeze()` uses the same box.
 - **Past programs:** only Xtream channels with `tv_archive`. They play as `kind: 'vod'` with `o.past` = the live options; BACK or the end returns to the channel. Nothing is saved for them.
 - **Ellie for PC 1.1.0** adds `/ellie/frame` (a picture every 10 seconds, made by Windows; formats Windows cannot read give 404 and the TV stops asking), `/ellie/details` (formats read from
@@ -66,12 +69,14 @@ Step-by-step guides: `docs/1-start-at-home.md` (new PC, next steps), `docs/2-lg-
 - Audio tracks: `audioTracks[i].enabled` works from webOS 3.0; LG warns that the sound is muted when no track is enabled.
 
 ## Open
+- The owner is choosing a new, pink logo (canvas shown on 2026-12-28), then wants a loading screen in the same style. The logo in the app comes from `IPTV.look.logo()`, the icons from `tools/make-icons.js`
+- Themes and layouts were never seen on a real TV
 - Player options never seen on a real TV: picture shapes with a wide film, switching audio, past programs with a real provider, preview pictures from a real PC with large MKV files
 - Online subtitles: key added and one real search and download done on the PC on 2026-12-27; not tried on a TV. The service refuses headless Chrome (its user agent), so check the real service in a normal browser. The new privacy policy is online. Before the upload add the credit to the store description
-- Wait for the LG review result (about January 7 to 14, 2027); meanwhile test 1.4.0 on a real TV (`docs/3-install-on-my-tv.md`)
-- Upload 1.4.0 with both packages after LG answers; the UX document, the store pictures and the store icon (`store/icon-400.png`) must be remade or replaced for 1.4.0, add Arabic as a language, and the privacy page must
+- Wait for the LG review result (about January 7 to 14, 2027); meanwhile test 1.5.0 on a real TV (`docs/3-install-on-my-tv.md`)
+- Upload 1.5.0 with both packages after LG answers; the UX document, the store pictures and the store icon (`store/icon-400.png`) must be remade or replaced for 1.5.0, add Arabic as a language, and the privacy page must
   say that lists, history and searches are saved on the TV (online since 2026-12-27)
-- Smoothness, memory use and the "last picture stays" effect of 1.4.0 were only seen on a PC, never on a TV
+- Smoothness, memory use and the "last picture stays" effect of 1.5.0 were only seen on a PC, never on a TV
 - LG account country should be Egypt (the site showed GB); search the name "Ellie" in the LG store and trademarks
 - Real Xtream login tested on 2026-12-27 in the browser on the PC (user typed the login): account, 12,663 channels, 20,300 movies, 8,501 series and series details load; 2 of 4 channels (m3u8) and 4 of 4 movies (mp4, mkv) played. One series episode failed: it is an MPEG-TS file named .mp4, which Chrome on a PC cannot play; not tried on a TV. Never write the login or server here.
 - Not tested: a real Xtream login on a TV, series episodes playing, My PC on a real TV, Ellie for PC behind the Windows firewall prompt

@@ -33,10 +33,14 @@
     more();
   }
 
-  /** Top menu shown on every main screen. tab: home | live | vod | series | pc | search | settings */
+  function mark() { var m = h('div.mark'); m.innerHTML = '<svg width="56" height="56" viewBox="0 0 400 400" aria-hidden="true">' + IPTV.look.logo() + '</svg>'; return m; }
+
+  /** The menu on every main screen: at the top, in Classic at the side; in Simple only what its Home does not have. tab: home | live | vod | series | pc | search | settings */
   function topNav(tab) {
-    var bar = h('div.nav', { 'data-group': 'nav', 'data-row': '1' }, [h('div.mark'), h('div.app-name', { text: IPTV.config.name })]);
+    var look = IPTV.look.layout, side = look === 'classic', pcOnly = App.profile && App.profile.type === 'pc';
+    var bar = h('div.nav' + (side ? '.side' : ''), { 'data-group': 'nav', 'data-row': '1' }, [mark(), h('div.app-name', { text: IPTV.config.name })]);
     function item(id, children, label) {
+      if (side) children = [u.icon(id === 'live' ? 'tv' : id === 'vod' ? 'film' : id, 34), h('span', { text: label || children })];
       var el = h('div.nav-item' + (id === tab ? '.current' : ''), { focusable: true, 'aria-label': label, onSelect: function () {
         if (id === tab && !bar._sub) Nav.move('down'); else App.go(id);
       } }, children);
@@ -44,9 +48,10 @@
       bar.appendChild(el);
     }
     item('home', T('Home'));
-    if (!App.profile || App.profile.type !== 'pc') { item('live', T('Live TV')); item('vod', T('Movies')); item('series', T('Series')); }
-    item('pc', T('My PC'));
+    if (!pcOnly && look !== 'simple') { item('live', T('Live TV')); item('vod', T('Movies')); item('series', T('Series')); }
+    if (look !== 'simple') item('pc', T('My PC'));
     bar.appendChild(h('div.space'));
+    if (look === 'simple') item('pc', u.icon('pc', 34), T('My PC'));
     item('search', u.icon('search', 34), T('Search')); item('settings', u.icon('settings', 34), T('Settings'));
     bar.appendChild(h('div.clock', { text: u.fmtClock(new Date()) }));
     return bar;
@@ -57,20 +62,39 @@
   }
 
   /** extra: progress 0..1, history: look progress and "watched" up, name: other text below, lazy: picture only when the list rests. */
-  function posterCard(item, onSelect, extra) {
-    extra = extra || {};
-    var name = item.title || item.name, box = h('div.poster', { style: { backgroundColor: u.colorFor(name) } }, [h('div.fallback', { dir: 'auto', text: name })]);
-    var progress = extra.progress, group = item.group || [item];
+  /** What the pictures and the lists say about a title: progress 0..1, watched, 4K. */
+  function marks(item, extra) {
+    var m = { progress: extra.progress, seen: false }, group = item.group || [item];
     if (extra.history && item.type === 'vod') group.forEach(function (v) {
       var r = Store.getResume(App.profile.id, 'vod:' + v.id);
-      if (r) progress = r.pos / r.dur; else if (Store.isWatched(App.profile.id, 'vod:' + v.id)) box.classList.add('seen');
+      if (r) m.progress = r.pos / r.dur; else if (Store.isWatched(App.profile.id, 'vod:' + v.id)) m.seen = true;
     });
-    if (progress) box.appendChild(h('div.bar', null, [h('div', { style: { width: Math.round(progress * 100) + '%' } })]));
-    else if (box.classList.contains('seen')) box.appendChild(h('div.seen-mark', null, [u.icon('check', 26)]));
-    if (group.some(function (v) { return v.tags && v.tags.indexOf('4K') >= 0; })) box.appendChild(h('div.tag', { text: '4K' }));
+    if (m.progress) m.seen = false;
+    m.uhd = group.some(function (v) { return v.tags && v.tags.indexOf('4K') >= 0; });
+    return m;
+  }
+
+  function posterCard(item, onSelect, extra) {
+    extra = extra || {};
+    var name = item.title || item.name, m = marks(item, extra), box = h('div.poster', { style: { backgroundColor: u.colorFor(name) } }, [h('div.fallback', { dir: 'auto', text: name })]);
+    if (m.progress) box.appendChild(h('div.bar', null, [h('div', { style: { width: Math.round(m.progress * 100) + '%' } })]));
+    else if (m.seen) { box.classList.add('seen'); box.appendChild(h('div.seen-mark', null, [u.icon('check', 26)])); }
+    if (m.uhd) box.appendChild(h('div.tag', { text: '4K' }));
     var el = h('div.card', { focusable: true, onSelect: onSelect }, [box, h('div.name', { dir: 'auto', text: extra.name || name })]);
     function load() { u.picture(box, item.img); }
     if (extra.lazy) el._load = load; else load();
+    return el;
+  }
+
+  /** One line of the lists of names in the Classic layout. */
+  function nameRow(item, onSelect, extra) {
+    extra = extra || {};
+    var m = marks(item, extra), logo = item.type === 'live' ? u.channelLogo(item, true) : null, rating = Number(item.rating);
+    var el = h('div.row.name-row', { focusable: true, onSelect: onSelect }, [logo, h('div.n', { dir: 'auto', text: extra.name || item.title || item.name }),
+      m.seen ? u.icon('check', 26) : null, m.uhd ? h('div.k', { text: '4K' }) : null,
+      item.year ? h('div.k', { text: String(item.year).slice(0, 4) }) : null, rating ? h('div.k.score', { text: rating.toFixed(1) }) : null,
+      m.progress ? h('div.bar', null, [h('div', { style: { width: Math.round(m.progress * 100) + '%' } })]) : null]);
+    if (logo) el._load = logo._load;
     return el;
   }
 
@@ -131,7 +155,7 @@
   /** Blue panel with the logo, left of the playlist forms. */
   function brandPanel() {
     var mark = h('div');
-    mark.innerHTML = '<svg width="180" height="222" viewBox="94 74 204 252" aria-hidden="true"><path fill="#6ff0c6" d="M162 142L267.1 186.17A15 15 0 0 1 267.1 213.83L162 258Z"/><path fill="#ffffff" d="M94 110A36 36 0 0 1 130 74L270 74A28 28 0 0 1 298 102L298 102A28 28 0 0 1 270 130L178 130A16 16 0 0 0 162 146L162 254A16 16 0 0 0 178 270L270 270A28 28 0 0 1 298 298L298 298A28 28 0 0 1 270 326L130 326A36 36 0 0 1 94 290Z"/></svg>';
+    mark.innerHTML = '<svg width="180" height="222" viewBox="94 74 204 252" aria-hidden="true">' + IPTV.look.logo() + '</svg>';
     return h('div.brand-panel', null, [h('div.in', null, [mark, h('div.t', { text: IPTV.config.name }),
       h('div.s', { text: T('Your channels, movies and series in one place.') })])]);
   }
@@ -385,8 +409,8 @@
   }
 
   /* ======================= Live TV: guide of the focused channel ======================= */
-  function Guide(catName) {
-    var el = h('div.guide'), timer = null, shown = null, cache = {};
+  function Guide(catName, long) {
+    var el = h('div.guide' + (long ? '.long' : '')), timer = null, shown = null, cache = {};
 
     function draw(it, list) {
       el.innerHTML = '';
@@ -407,7 +431,7 @@
       }
       if (g.next.length) {
         el.appendChild(h('div.label', { text: T('Next') }));
-        g.next.slice(0, 3).forEach(function (e) {
+        g.next.slice(0, long ? 6 : 3).forEach(function (e) {
           el.appendChild(h('div.nx', null, [h('span', { text: u.fmtClock(e.start) }), h('div', { dir: 'auto', text: e.title })]));
         });
       }
@@ -424,13 +448,57 @@
         draw(it, null);
         // Wait until the user stops on a channel, so scrolling does not flood the provider with requests.
         timer = setTimeout(function () {
-          App.source.shortEpg(it).then(function (list) {
+          App.source.shortEpg(it, long ? 8 : 5).then(function (list) {
             cache[it.id] = { ts: Date.now(), list: list };
             if (shown === it) draw(it, list);
           });
         }, 400);
       },
       clear: function () { shown = null; clearTimeout(timer); el.innerHTML = ''; }
+    };
+  }
+
+  /** Everything the provider knows about a title. */
+  function titleInfo(item) {
+    return item.type === 'series' ? App.source.seriesInfo(item).then(function (d) { return d.info; }) : App.source.vodInfo(item);
+  }
+
+  /* ======================= Classic layout: the chosen title or channel, at the right ======================= */
+  function Info(catName) {
+    var el = h('div.info'), guide = Guide(catName, true), timer = null, wait = null, shown = null, cache = {};
+    function movie(item, sub) {
+      var name = item.title || item.name, key = item.type + item.id, poster = h('div.poster', { style: { backgroundColor: u.colorFor(name) } }, [h('div.fallback', { dir: 'auto', text: name })]);
+      var facts = h('div.facts', { text: [sub, factsText(item)].filter(Boolean).join('  ·  ') }), plot = h('div.plot', { dir: 'auto', text: item.plot || '' });
+      if (item.type === 'pc') poster.classList.add('flat');
+      u.picture(poster, item.img);
+      [poster, h('div.t', { dir: 'auto', text: name }), facts, plot].forEach(function (x) { el.appendChild(x); });
+      if (item.type === 'pc') return;
+      function apply(i) {
+        if (shown !== item) return;
+        var f = {}; Object.keys(i).forEach(function (k) { f[k] = i[k]; });
+        if (!Number(f.rating)) f.rating = item.rating;
+        facts.textContent = [sub, factsText(f)].filter(Boolean).join('  ·  ');
+        plot.textContent = i.plot || item.plot || '';
+      }
+      if (cache[key]) { apply(cache[key]); return; }
+      // Ask only when the user rests on a title, so moving along the list does not flood the provider.
+      timer = setTimeout(function () {
+        if (IPTV.Player.isOpen()) return;
+        titleInfo(item).then(function (i) { cache[key] = i; apply(i); }, function () {});
+      }, 400);
+    }
+    return {
+      el: el,
+      show: function (item, sub) {
+        if (shown === item) return;
+        clearTimeout(timer); clearTimeout(wait); shown = item;
+        // while the user runs along the list the last title stays; drawing each one would slow the remote down
+        wait = setTimeout(function () {
+          el.innerHTML = '';
+          if (item.type === 'live') { el.appendChild(guide.el); guide.show(item); } else { guide.clear(); movie(item, sub); }
+        }, el.firstChild ? 140 : 0);
+      },
+      clear: function () { shown = null; clearTimeout(timer); clearTimeout(wait); guide.clear(); el.innerHTML = ''; }
     };
   }
 
@@ -455,18 +523,32 @@
     return chip;
   }
 
+  /** Simple layout: all categories as big lines; onPick runs after the way back. */
+  function PickCategory(cats, selected, nameOf, countOf, onPick) {
+    var box = h('div.pick', { 'data-group': 'pick' }), el = screen('pick', [h('h1.page-title', { text: T('Choose a category') }), box], 'simple');
+    return { name: 'pick', el: el, onShow: function (first) {
+      if (!first) return;
+      var list = new IPTV.List({ el: box, items: cats, cols: 2, w: 864, h: 112, margin: 60, pad: 60, render: function (c) {
+        return h('div.row' + (c.id === selected ? '.selected' : ''), { focusable: true, onSelect: function () { App.back(); onPick(c.id); } },
+          [h('div.n', { dir: 'auto', text: nameOf(c) }), h('div.k', { text: String(countOf(c.id)) })]);
+      } });
+      list.focus(Math.max(0, cats.findIndex(function (c) { return c.id === selected; })), true);
+    } };
+  }
+
   function Browse(type) {
+    var look = IPTV.look.layout, classic = look === 'classic', simple = look === 'simple';
     var isLive = type === 'live', pid = App.profile.id;
     var catsEl = h('div.cats', { 'data-group': 'cats' });
     var itemsEl = h('div.items', { 'data-group': 'items' });
     var cats = [], byCat = {}, all = [], selectedCat = null, catNames = {}, catList = null, list = null, shown = [], timer = null;
     var sort = Store.settings().sort;
-    var guide = isLive ? Guide(function (id) { return catNames[id] || ''; }) : null;
-    var tools = isLive ? null : h('div.tools', { 'data-group': 'tools' }, [sortChip(SORTS, sort, function (v) { sort = v; Store.setSetting('sort', v); selectCat(selectedCat); })]);
-    var el = screen('browse', [topNav(type), h('h1.page-title', { text: TYPE_LABEL[type] }), tools, catsEl, itemsEl,
-      isLive ? guide.el : null,
-      isLive ? h('div.hints', null, [h('b', { text: 'OK' }), T('Watch'), h('span.yellow'), T('Add or remove favorite'), h('b.gap', { text: 'CH +/−' }), T('Page up or down')]) : null
-    ], isLive ? 'live' : '');
+    var guide = classic ? Info(function (id) { return catNames[id] || ''; }) : isLive && !simple ? Guide(function (id) { return catNames[id] || ''; }) : null;
+    var tools = simple ? h('div.tools', { 'data-group': 'tools' }) : isLive ? null : h('div.tools', { 'data-group': 'tools' }, [sortChip(SORTS, sort, function (v) { sort = v; Store.setSetting('sort', v); selectCat(selectedCat); })]);
+    var el = screen('browse', [topNav(type), h('h1.page-title', { text: TYPE_LABEL[type] }), tools, simple ? null : catsEl, itemsEl,
+      guide ? guide.el : null,
+      isLive && !simple ? h('div.hints', null, [h('b', { text: 'OK' }), T('Watch'), h('span.yellow'), T('Add or remove favorite'), h('b.gap', { text: 'CH +/−' }), T('Page up or down')]) : null
+    ], (isLive ? 'live' : 'titles') + (look === 'cinema' ? '' : '.' + look));
 
     function load() {
       return ready(type, isLive ? T('Loading channels…') : type === 'vod' ? T('Loading movies…') : T('Loading series…')).then(function (d) {
@@ -482,7 +564,13 @@
         // back to where the user left this section
         var was = Store.view(pid, type), at = was ? cats.findIndex(function (c) { return c.id === was.cat; }) : -1;
         selectedCat = at < 0 ? '__all' : was.cat;
-        catList = new IPTV.List({ el: catsEl, items: cats, h: 78, margin: 78, pad: 60, render: catRow, onEdge: function (dir) {
+        if (simple) {
+          selectCat(selectedCat);
+          var n = was ? shown.findIndex(function (it) { return String(it.id) === String(was.id); }) : 0;
+          if (list) list.focus(Math.max(0, n), true); else Nav.focusFirst(tools);
+          return;
+        }
+        catList = new IPTV.List({ el: catsEl, items: cats, h: classic ? 68 : 78, margin: 78, pad: 60, render: catRow, onEdge: function (dir) {
           if (dir !== 'right') return false;
           clearTimeout(timer);
           var c = cats[catList.last];
@@ -520,22 +608,46 @@
       }, [h('span.n', { dir: 'auto', text: name }), h('span.c', { text: String(count(c.id)) })]);
     }
 
+    /** Simple: the two usual lists, and one button for all categories. */
+    function drawTools() {
+      var had = tools.contains(Nav.current) ? Array.prototype.indexOf.call(tools.children, Nav.current) : -1, own = selectedCat !== '__all' && selectedCat !== '__fav';
+      function chip(id, text, act) { tools.appendChild(h('div.chip' + (selectedCat === id ? '.selected' : ''), { focusable: true, text: text, dir: 'auto', onSelect: act || function () { selectCat(id); } })); }
+      function pick(id) { selectCat(id); if (list) list.focus(0, true); else Nav.focusFirst(tools); }
+      tools.innerHTML = '';
+      chip('__all', T('All')); chip('__fav', T('Favorites'));
+      var c = cats.filter(function (x) { return x.id === selectedCat; })[0];
+      chip(own ? selectedCat : '', own && c ? T('Category: {0}', catNames[c.id] || c.name) : T('Categories'), function () {
+        App.push(PickCategory(cats, selectedCat, function (x) { return catNames[x.id] || x.name; }, count, pick));
+      });
+      if (had >= 0) Nav.focus(tools.children[had]);
+    }
+
     function refreshCats() { if (catList) catList.redraw(); }
 
     function selectCat(id, keep) {
       selectedCat = id;
-      cats.forEach(function (c, i) { var x = catList.live[i]; if (x) x.classList.toggle('selected', c.id === id); });
+      if (catList) cats.forEach(function (c, i) { var x = catList.live[i]; if (x) x.classList.toggle('selected', c.id === id); });
       var before = keep && list ? list.last : 0;
       list = null; itemsEl._list = null; itemsEl.innerHTML = '';
       shown = id === '__seen' || isLive ? itemsFor(id) : sortItems(itemsFor(id), sort);
+      // the channels somebody marked are the ones they want: first in the Simple layout
+      if (simple && isLive && id === '__all') { var favs = favorites(), isFav = {}; favs.forEach(function (f) { isFav[f.id] = 1; }); shown = favs.concat(shown.filter(function (f) { return !isFav[f.id]; })); }
+      if (simple) drawTools();
       if (guide) { guide.clear(); if (shown.length) guide.show(shown[0]); }
       if (!shown.length) {
         itemsEl.appendChild(h('div.empty', { text: id === '__fav' ? (isLive ? T('No favorites yet. Press the yellow button on a channel to add it.') : T('No favorites yet. Open a title and choose Favorite.')) : T('Nothing here.') }));
         return;
       }
-      list = isLive ? new IPTV.List({ el: itemsEl, items: shown, h: 90, margin: 90, pad: 40, render: liveRow })
+      function open(it, i) { return function () { save(i); App.push(Details(it)); }; }
+      function toTools(dir) { if (dir === 'up') Nav.focus(tools.querySelector('.selected') || tools.firstChild); return dir === 'up'; }      // always the buttons, not whatever is nearest
+      list = simple ? new IPTV.List(isLive ? { el: itemsEl, items: shown, cols: 4, w: 436, h: 250, margin: 24, pad: 60, onEdge: toTools, render: bigChannel }
+        : { el: itemsEl, items: shown, cols: 5, w: 349, h: 552, margin: 24, pad: 60, onEdge: toTools, render: function (it, i) { return posterCard(it, open(it, i), { lazy: true, history: true }); } })
+        : classic && !isLive ? new IPTV.List({ el: itemsEl, items: shown, h: 72, margin: 72, pad: 40, render: function (it, i) {
+          var row = nameRow(it, open(it, i), { history: true }); row._onFocus = function () { guide.show(it); }; return row;
+        } })
+        : isLive ? new IPTV.List({ el: itemsEl, items: shown, h: classic ? 72 : 90, margin: 90, pad: 40, render: liveRow })
         : new IPTV.List({ el: itemsEl, items: shown, cols: 5, w: 276, h: 416, margin: 24, pad: 60, render: function (it, i) {
-          return posterCard(it, function () { save(i); App.push(Details(it)); }, { lazy: true, history: true });
+          return posterCard(it, open(it, i), { lazy: true, history: true });
         } });
       if (before) { list.last = Math.min(before, shown.length - 1); list.reveal(list.last, true); }
     }
@@ -543,6 +655,18 @@
     function save(i) {
       if (list) i = i === undefined ? list.last : i;
       if (selectedCat && shown[i]) Store.setView(pid, type, { cat: selectedCat, id: shown[i].id, i: i });
+    }
+
+    /** Simple: a channel as a big button. The yellow key marks it as favorite, as in the other layouts. */
+    function bigChannel(it, idx) {
+      var tile = channelTile(it, function () { play(idx); }, true), star = u.icon('star', 34, true);
+      tile.classList.add('big'); star.classList.toggle('hidden', !Store.isFav(pid, it)); tile.appendChild(star);
+      tile._fav = { _onSelect: function () {
+        var on = Store.toggleFav(pid, it);
+        star.classList.toggle('hidden', !on);
+        u.toast(on ? T('Added to favorites') : T('Removed from favorites'), 1500);
+      } };
+      return tile;
     }
 
     function liveRow(it, idx) {
@@ -577,9 +701,9 @@
       name: 'browse', el: el,
       onShow: function (first) {
         if (first) { load(); return; }
-        if (!catList) return;
+        if (!cats.length) return;
         refreshCats();
-        if (selectedCat === '__fav' || selectedCat === '__seen') { var i = list ? list.last : 0; selectCat(selectedCat, true); if (list) list.focus(i, true); else catList.focus(catList.last, true); }
+        if (selectedCat === '__fav' || selectedCat === '__seen') { var i = list ? list.last : 0; selectCat(selectedCat, true); if (list) list.focus(i, true); else if (catList) catList.focus(catList.last, true); else Nav.focusFirst(tools); }
         else if (list) list.redraw();          // progress and watched marks may be new
       },
       onLeave: function () { clearTimeout(timer); if (list && list.last) save(); },
@@ -847,6 +971,7 @@
         App.dialog({ title: T('Disconnect {0}?', pc.name), text: T('Your videos stay on the PC. To watch them here again you need a new code.'), buttons: [
           { label: T('Disconnect'), action: function () { IPTV.PC.unlink(); render(true); } }, { label: T('Cancel') }] });
       })]);
+      setting(T('Appearance'), T('Colors and layout of the app.'), [btn(T('Change'), function () { App.push(Appearance()); }, null, 'to-look')]);
       if (App.profile.type !== 'pc') setting(T('Live TV format'), T('Change this only if channels do not play.'),
         chips([['m3u8', T('HLS (recommended)')], ['ts', 'MPEG-TS']], s.liveFormat, function (v) { Store.setSetting('liveFormat', v); }));
       setting(T('Adult categories'), T('Hidden until you enter your parental PIN.'),
@@ -865,6 +990,46 @@
     }
 
     return { name: 'settings', el: el, onShow: function (first) { if (first) render(false); } };
+  }
+
+  /* ======================= Appearance (js/look.js) ======================= */
+  /** Small drawings of the layouts, in the colors of the chosen theme. b = [x, y, w, h, class] on 320 x 180. */
+  function sketch(id) {
+    var b = [], i;
+    function row(n, x, y, w, hh, gap, cls) { for (i = 0; i < n; i++) b.push([x + i * (w + gap), y, w, hh, i ? 'c' : cls || 'f']); }
+    function lines(n, x, y, w, gap, first) { for (i = 0; i < n; i++) b.push([x, y + i * gap, i % 3 === 1 ? w * .8 : w, 5, i || !first ? 'm' : 'f']); }
+    if (id === 'cinema') {
+      b.push([16, 12, 14, 14, 'b']); for (i = 0; i < 4; i++) b.push([42 + i * 34, 17, 24, 5, i ? 'm' : 'x']);
+      b.push([16, 56, 120, 14, 'x'], [16, 78, 90, 5, 'm'], [16, 92, 52, 14, 'f'], [232, 32, 56, 80, 'c']); row(7, 16, 124, 36, 50, 7);
+    } else if (id === 'classic') {
+      b.push([0, 0, 70, 180, 's'], [12, 12, 14, 14, 'b']); for (i = 0; i < 6; i++) b.push([12, 42 + i * 18, i % 2 ? 40 : 30, 5, i ? 'm' : 'x']);
+      b.push([84, 14, 60, 8, 'x']); lines(4, 84, 34, 104, 15, true); b.push([84, 100, 60, 8, 'x']); lines(4, 84, 120, 104, 15);
+      b.push([210, 14, 94, 118, 'c'], [210, 142, 70, 6, 'x'], [210, 156, 90, 5, 'm']);
+    } else b.push([16, 12, 14, 14, 'b'], [282, 15, 9, 9, 'm'], [298, 15, 9, 9, 'm'], [16, 38, 140, 62, 'f'], [164, 38, 140, 62, 'c'], [16, 108, 140, 62, 'c'], [164, 108, 140, 62, 'c']);
+    return h('div.pv.sketch', null, b.map(function (r) { var s = { width: r[2] / 3.2 + '%', height: r[3] / 1.8 + '%', top: r[1] / 1.8 + '%' }; s[IPTV.rtl ? 'right' : 'left'] = r[0] / 3.2 + '%'; return h('div.' + r[4], { style: s }); }));
+  }
+
+  /** onLayout: opened again after another layout was chosen, so stay on it. */
+  function Appearance(onLayout) {
+    var Look = IPTV.look, bar = topNav('settings'), themes = h('div.looks.colors', { 'data-group': 'themes' }), layouts = h('div.looks', { 'data-group': 'layouts' }), note = h('div.muted.note');
+    var el = screen('appearance', [bar, h('h1.page-title', { text: T('Appearance') }), h('div.look-page', null, [h('h2', { text: T('Colors') }), themes, note, h('h2', { text: T('Layout') }), layouts])]);
+    bar._sub = true;
+    function card(o, preview, act) { return h('div.look', { focusable: true, onSelect: act, 'data-id': o.id }, [preview, h('div.name', null, [u.icon('check', 28), o.name]), o.text ? h('div.s', { text: o.text }) : null]); }
+    function draw() {
+      [[themes, Look.theme()], [layouts, Look.layout]].forEach(function (x) { Array.prototype.forEach.call(x[0].children, function (c) { c.classList.toggle('selected', c.getAttribute('data-id') === x[1]); }); });
+      note.textContent = !Look.season() ? T('The Christmas colors come by themselves from December 20 to January 7.')
+        : Look.theme() === 'christmas' ? T('Merry Christmas! Your own color comes back after January 7.') : T('Choose Christmas to use its colors until January 7.');
+    }
+    Look.themes.forEach(function (t) {
+      themes.appendChild(card(t, h('div.pv', { 'data-theme': t.id }, [h('div.a'), h('div.b'), h('div.c'), h('div.d')]), function () { Look.setTheme(t.id); draw(); }));
+    });
+    Look.layouts.forEach(function (l) {
+      layouts.appendChild(card(l, sketch(l.id), function () { if (l.id === Look.layout) return; Look.setLayout(l.id); App.relayout(); }));
+    });
+    return { name: 'appearance', el: el, onShow: function (first) {
+      draw();
+      if (first) Nav.focus((onLayout ? layouts : themes).querySelector('.selected'));
+    } };
   }
 
   /* ======================= Privacy policy ======================= */
@@ -891,9 +1056,9 @@
 
   IPTV.ui = { screen: screen, topNav: topNav, btn: btn, posterCard: posterCard, renderChunked: renderChunked, playPc: playPc, Rows: Rows, lib: lib, ready: ready,
     allowed: allowed, resume: resume, minLeft: minLeft, bigTitle: bigTitle, setBackdrop: setBackdrop, factsText: factsText, wideCard: wideCard,
-    playLiveList: playLiveList, sortItems: sortItems, sortChip: sortChip, TYPE_LABEL: TYPE_LABEL };
+    nameRow: nameRow, Info: Info, titleInfo: titleInfo, playLiveList: playLiveList, sortItems: sortItems, sortChip: sortChip, TYPE_LABEL: TYPE_LABEL };
   IPTV.Screens = {
     init: function (app) { App = app; },
-    Profiles: Profiles, EditProfile: EditProfile, Browse: Browse, Details: Details, Settings: Settings
+    Profiles: Profiles, EditProfile: EditProfile, Browse: Browse, Details: Details, Settings: Settings, Appearance: Appearance
   };
 })();

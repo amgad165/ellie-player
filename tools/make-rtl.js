@@ -13,7 +13,7 @@ function declaration(d) {
   if (prop === 'letter-spacing') return null;               // Arabic letters are joined
   if (/(^|-)(left|right)$/.test(prop)) prop = swap(prop);
   else if (prop === 'margin' || prop === 'padding') { const v = val.trim().split(/\s+/); if (v.length === 4) val = [v[0], v[3], v[2], v[1]].join(' '); }
-  else if (prop === 'text-align') val = swap(val);
+  else if (prop === 'text-align' || prop === 'float') val = swap(val);
   else if (prop === 'transform') val = val.replace(/(translateX\(|translate3d\()(-?[\d.]+(?:px|%)?)/g, (x, f, n) => f + neg(n));
   else if (/^background/.test(prop)) val = val.replace(/linear-gradient\(90deg/g, 'linear-gradient(270deg');
   return sp + prop + colon + val;

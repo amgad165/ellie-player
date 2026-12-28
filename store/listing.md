@@ -3,9 +3,10 @@
 **Title:** Ellie Player
 **Short (max 60):** Play your own playlist and the videos on your PC
 
-**Changes when 1.4.0 is sent** (the texts below belong to 1.0.2):
+**Changes when 1.5.0 is sent** (the texts below belong to 1.0.2):
 - Add: "Search online for Arabic and English subtitles. Subtitles provided by OpenSubtitles.com." / "ابحث عن ترجمة عربية وإنجليزية من الإنترنت. الترجمة مقدمة من OpenSubtitles.com." (the credit is required)
 - Add: "Picture size, subtitle style, sleep timer, and past programs when your provider supports them." / "حجم الصورة وشكل الترجمة ومؤقت النوم، والبرامج السابقة إذا كان مزود الخدمة يدعمها."
+- Add: "Choose your colors and one of three layouts: Cinema, Classic or Simple." / "اختر الألوان وواحدة من ثلاث طرق للعرض: سينما أو كلاسيكي أو بسيط."
 - Arabic text: remove the sentence that the interface is in English
 
 ## English

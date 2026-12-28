@@ -1,6 +1,6 @@
 // Checks the player and lists with a sample provider: TV guide, series, broken channel, busy subscription.   node tools/test-player.js
 'use strict';
-require('./harness').run(5183, 9335, async ({ PORT, sleep, check, ev, key, until, look, menu, count, active, screenName, focus, playing, UP, RIGHT, DOWN, OK, BACK }) => {
+require('./harness').run(5183, 9335, async ({ PORT, sleep, check, ev, key, leave, until, look, menu, count, active, screenName, focus, playing, UP, RIGHT, DOWN, OK, BACK }) => {
   await ev(`IPTV.App.login({type:'m3u',name:'Test',url:'http://localhost:${PORT}/test.m3u'},true)`); await until(`${screenName}==='home'`);
   // sample provider: TV guide, series, broken channel, busy subscription
   await ev(`(function(){
@@ -20,14 +20,14 @@ require('./harness').run(5183, 9335, async ({ PORT, sleep, check, ev, key, until
   await key(RIGHT); await key(OK); check('another channel can be chosen', await ev(`document.querySelectorAll('#player-panel .row').length`) === 10);
   await key(UP); check('list wraps to the last channel', /300/.test(await ev(`document.querySelector('#player-panel .row.focused').textContent`))); await look('panel300');
   await key(DOWN, 2); await key(OK); check('playback recovers on the new channel', await until(playing));
-  await key(BACK, 3); await menu(3); await until(`document.querySelectorAll('${active}.card').length===1`); await key(RIGHT); await key(OK);
+  await leave(); await key(BACK, 2); await menu(3); await until(`document.querySelectorAll('${active}.card').length===1`); await key(RIGHT); await key(OK);
   await until(`document.querySelectorAll('${active}.episodes .row').length===3`); await sleep(500); await look('series');
   await key(OK); check('episode plays', await until(playing), await ev(`(function(){var v=document.getElementById('video');return [v.currentSrc,v.readyState,v.networkState,v.paused,v.currentTime,v.videoWidth,v.error&&v.error.message,document.getElementById('player-status').textContent,document.getElementById('player-card').textContent,document.getElementById('osd').textContent,IPTV.Player.isOpen(),document.getElementById('dialog').textContent]})()`));
   await key(DOWN); await look('episode'); await key(UP);
   await ev(`document.getElementById('video').currentTime=document.getElementById('video').duration-0.5`);
   check('next episode is offered', await until(`/Next episode/.test(document.getElementById('player-card').textContent)`, 40000)); await look('next');
   check('next episode starts by itself', await until(`/episode 2/.test(document.getElementById('osd').textContent)&&${playing}`, 40000));
-  await key(BACK); check('finished episode is not kept, app returns to the series', await ev(screenName) === 'details'); await key(BACK, 3);
+  await leave(); check('finished episode is not kept, app returns to the series', await ev(screenName) === 'details' && !await ev(`IPTV.Player.isOpen()`)); await key(BACK, 3);
   await ev(`IPTV.App.source=window.realSource;1`);
   check('home after series', await ev(screenName) === 'home');
 });

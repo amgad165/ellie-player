@@ -27,7 +27,7 @@ Already cloned? Run `git pull`, then `npm install`.
 | `store/` | Texts, pictures and documents for the LG store |
 
 ## Next steps, in this order
-1. Install 1.4.0 on a real LG TV (`docs/3-install-on-my-tv.md`) and do the test list there. Video playback and My PC were **never seen on
+1. Install 1.5.0 on a real LG TV (`docs/3-install-on-my-tv.md`) and do the test list there. Video playback and My PC were **never seen on
    a real TV** by Claude, so this is the most useful thing to do while LG reviews.
 2. Fix what the test finds and write the results in `store/tv-test-results.md`.
 3. When LG replies, follow `docs/2-lg-review.md`.

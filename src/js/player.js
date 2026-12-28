@@ -32,6 +32,7 @@
   var video, freezeEl, playerEl, osdEl, spinner, statusEl, panelEl, cardEl, subsEl, tuneEl;
   var o = null;            // current options
   var osdTimer = null, saveTimer = null, seekTimer = null, numTimer = null, tickTimer = null, zapTimer = null, retryTimer = null;
+  var quietUntil = 0;      // after BACK hid the bar: small movements of the Magic Remote do not bring it back
   var pendingSeek = null;  // target time while the user is pressing left/right
   var seekPresses = 0;
   var numBuffer = '';
@@ -86,7 +87,7 @@
 
     // Magic Remote: moving the pointer shows the info bar, clicking a control uses it, clicking the picture acts like OK.
     playerEl.addEventListener('mousemove', function (e) {
-      if (!o || pendingSeek !== null) return;
+      if (!o || pendingSeek !== null || (!osdVisible() && !panel && !card && Date.now() < quietUntil)) return;
       var b = closest(e.target, '[data-i]');
       if (panel) { if (b && panel.idx !== Number(b.getAttribute('data-i'))) { panel.idx = Number(b.getAttribute('data-i')); renderPanel(); } return; }
       if (card) { if (b && card.idx !== Number(b.getAttribute('data-i'))) { card.idx = Number(b.getAttribute('data-i')); renderCard(); } return; }
@@ -820,6 +821,11 @@
       if (st.userPaused || !st.started || pendingSeek !== null) keepOsd(); else hideOsd();
     }, button || jump ? 8000 : 5000);
   }
+  /** BACK first hides the bar, whatever is going on in it; without the bar it leaves. */
+  function backKey() {
+    if (!osdVisible()) { Player.close(); return; }
+    hideOsd(); drawSubtitle(); quietUntil = Date.now() + 2000;
+  }
   function hideOsd() { osdEl.classList.add('hidden'); button = null; jump = null; hoverAt = null; previewing = false; }
 
   function control(name, icon, size, main) {
@@ -962,7 +968,8 @@
   function jumpKey(code) {
     if (code === KEY.LEFT || code === KEY.RIGHT) { jump.idx = Math.max(0, Math.min(jump.stops.length - 1, jump.idx + (code === KEY.LEFT ? -1 : 1))); placeJump(); return true; }
     if (code === KEY.ENTER) { pickJump(); return true; }
-    if (code === KEY.UP || code === KEY.DOWN || code === KEY.BACK || code === KEY.ESC) { jump = null; showOsd(); return true; }
+    if (code === KEY.UP || code === KEY.DOWN) { jump = null; showOsd(); return true; }
+    if (code === KEY.BACK || code === KEY.ESC) { backKey(); return true; }
     jump = null;
     return false;
   }
@@ -1036,7 +1043,7 @@
       if (!o) return;
       try { video.currentTime = pendingSeek; } catch (e) {}
       pendingSeek = null;
-      showOsd();
+      if (osdVisible()) showOsd();       // not when BACK hid the bar meanwhile
     }, wait);
   }
 
@@ -1116,7 +1123,7 @@
       case KEY.CH_DOWN: movePanel(panel.rows); break;
       case KEY.ENTER: pickPanel(); break;
       case KEY.YELLOW: if (panel.live) toggleFav(o.list[panel.idx]); break;
-      case KEY.LEFT: case KEY.RIGHT: case KEY.BACK: case KEY.ESC: var back = panel.back; closePanel(); if (back) back(); else if (!card) showOsd(); break;
+      case KEY.LEFT: case KEY.RIGHT: case KEY.BACK: case KEY.ESC: var back = panel.back; closePanel(); if (back) back(); else if (!card && (code === KEY.LEFT || code === KEY.RIGHT)) showOsd(); break;
       default: return false;
     }
     return true;
@@ -1172,7 +1179,8 @@
       if (jump && jumpKey(code)) return true;
       var live = o.kind === 'live';
       switch (code) {
-        case KEY.BACK: case KEY.ESC: case KEY.STOP: Player.close(); return true;
+        case KEY.BACK: case KEY.ESC: backKey(); return true;
+        case KEY.STOP: Player.close(); return true;
         case KEY.ENTER: if (live) openChannels(); else if (button && osdVisible()) act(button); else togglePause(); return true;
         case KEY.PLAY: if (!live && st.userPaused) togglePause(); return true;
         case KEY.PAUSE: if (!live && !st.userPaused) togglePause(); return true;

@@ -39,7 +39,7 @@ const api = http.createServer((q, r) => {
 const refHash = (f) => { const b = fs.readFileSync(f), m = (1n << 64n) - 1n; let h = BigInt(b.length); for (const o of [0, b.length - 65536]) for (let i = 0; i < 65536; i += 8) h = (h + b.readBigUInt64LE(o + i)) & m; return h.toString(16).padStart(16, '0'); };
 
 let pc;
-require('./harness').run(5187, 9339, async ({ SCALE, sleep, check, ev, key, type, until, look, active, focus, playing, UP, LEFT, RIGHT, DOWN, OK, BACK }) => {
+require('./harness').run(5187, 9339, async ({ SCALE, sleep, check, ev, key, leave, type, until, look, active, focus, playing, UP, LEFT, RIGHT, DOWN, OK, BACK }) => {
   pc = await fixture.start(47833);
   try {
   const txt = (sel) => ev(`(document.querySelector('${sel}')||{}).textContent||''`), panel = '#player-panel', shown = `document.getElementById('player-subs').textContent`, dialog = `document.getElementById('dialog').textContent`, ready = `!!(window.IPTV&&IPTV.App&&document.querySelector('.screen.active'))`;
@@ -61,7 +61,7 @@ require('./harness').run(5187, 9339, async ({ SCALE, sleep, check, ev, key, type
 
   // without the key of the app there is nothing to see
   await ev(`IPTV.config.subtitles.key='';1`); await login(); await ev(`IPTV.App.push(IPTV.Screens.Details(IPTV.App.lib.find('vod',4)))`); await sleep(500); await key(OK); check('movie plays', await until(playing, 60000));
-  await key(DOWN); check('no key: no Subtitles button', !/Subtitles/.test(await txt('.osd .controls'))); await key(BACK); await on(); await ev(`IPTV.App.go('home');IPTV.App.push(IPTV.Screens.Details(IPTV.App.lib.find('vod',4)))`); await sleep(500);
+  await key(DOWN); check('no key: no Subtitles button', !/Subtitles/.test(await txt('.osd .controls'))); await leave(); await on(); await ev(`IPTV.App.go('home');IPTV.App.push(IPTV.Screens.Details(IPTV.App.lib.find('vod',4)))`); await sleep(500);
   await key(OK); await until(playing, 60000); await openMenu(); await pickRow('/Search online/');
   check('results come with the credit', await results(), await txt(panel)); await look('subs-results');
   check('id of the provider first, then the name', S.searches.length === 2 && S.searches[0].tmdb_id === '27205' && S.searches[1].query === 'inception', S.searches);
@@ -74,7 +74,7 @@ require('./harness').run(5187, 9339, async ({ SCALE, sleep, check, ev, key, type
   check('subtitle appears', await until(`${shown}.length>0`, 10000), await txt('#toast')); await look('subs-on'); check('SRT is read, without codes', /^First 1[34]$|^مرحبا/.test(await ev(shown)), await ev(shown));
 
   // timing
-  await key(BACK); await key(OK); await sleep(200); if (!await ev(playing)) await ev(`IPTV.Player.isOpen()`);
+  await leave(); await key(OK); await sleep(200); if (!await ev(playing)) await ev(`IPTV.Player.isOpen()`);
   if (!await ev(`IPTV.Player.isOpen()`)) { await sleep(500); await key(OK); await until(playing, 60000); }
   check('saved: shown again without a new download', await until(`${shown}.length>0`, 10000) && S.downloads.length === 1, S.downloads);
   await until(playing, 60000); await ev(`document.getElementById('video').currentTime=100.3`); await until(`document.getElementById('video').readyState>2`); await key(OK); await sleep(300);
@@ -124,7 +124,7 @@ require('./harness').run(5187, 9339, async ({ SCALE, sleep, check, ev, key, type
   await ev(`IPTV.App.go('settings')`); await sleep(400); await look('subs-settings'); check('Settings shows the account', /Signed in to OpenSubtitles as someone/.test(await txt(active + '.settings')) || /as someone/.test(await txt(active)), 1); const end = `[].filter.call(document.querySelectorAll('.screen.active .setting:last-child *'),function(e){return e.getBoundingClientRect().bottom>${1060 * SCALE}}).length`; await key(DOWN, 8); await sleep(300); check('Settings scrolls to its end', /Privacy policy/.test(await ev(focus)) && await ev(end) === 0, [await ev(focus), await ev(end)]); await look('subs-settings-end');
   await ev(`[].filter.call(document.querySelectorAll('.screen.active .btn'),function(b){return b.textContent==='Privacy policy'})[0]._onSelect()`); check('privacy page names the service and fits', /OpenSubtitles/.test(await txt('.policy')) && await fits('.policy *'), await ev(`document.querySelector('.policy').getBoundingClientRect().bottom`)); await look('subs-privacy'); await key(BACK);
   await ev(`IPTV.Store.setSetting('lang','ar');location.reload()`); await sleep(900); await until(ready); await on(); await sleep(1200); await ev(`IPTV.App.lib.get('vod').then(function(){return 1})`);
-  await ev(`IPTV.App.push(IPTV.Screens.Details(IPTV.App.lib.find('vod',4)))`); await sleep(500); await key(OK); await until(playing, 60000); await openMenu(); await look('subs-ar-menu'); await pickRow('/بحث على الإنترنت/'); await results(); await sleep(300); await look('subs-ar-results'); await key(BACK, 2); await openMenu(); await pickRow('/ضبط/'); await sleep(200); await look('subs-ar-tune'); await key(OK); await key(BACK);
+  await ev(`IPTV.App.push(IPTV.Screens.Details(IPTV.App.lib.find('vod',4)))`); await sleep(500); await key(OK); await until(playing, 60000); await openMenu(); await look('subs-ar-menu'); await pickRow('/بحث على الإنترنت/'); await results(); await sleep(300); await look('subs-ar-results'); await key(BACK, 2); await openMenu(); await pickRow('/ضبط/'); await sleep(200); await look('subs-ar-tune'); await key(OK); await leave();
   await ev(`IPTV.App.go('settings')`); await sleep(400); await look('subs-ar-settings'); await key(DOWN, 8); await sleep(300); check('Arabic settings scroll to their end', /الخصوصية/.test(await ev(focus)) && await ev(end) === 0, await ev(end)); await look('subs-ar-settings-end');
   await ev(`[].filter.call(document.querySelectorAll('.screen.active .btn'),function(b){return /الخصوصية/.test(b.textContent)})[0]._onSelect()`); check('Arabic privacy page fits', await fits('.policy *')); await key(BACK);
   check('nothing is missing in Arabic', await ev(`Object.keys(IPTV.i18n.missing).length`) === 0, await ev(`Object.keys(IPTV.i18n.missing)`));

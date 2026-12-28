@@ -2,7 +2,7 @@
 'use strict';
 const provider = require('./sample-provider')(5194), fixture = require('./pc-fixture'), fs = require('fs'), path = require('path');
 let pc;
-require('./harness').run(5188, 9340, async ({ SCALE, sleep, check, ev, key, until, look, mouse, active, playing, UP, LEFT, RIGHT, DOWN, OK, BACK }) => {
+require('./harness').run(5188, 9340, async ({ SCALE, sleep, check, ev, key, leave, until, look, mouse, active, playing, UP, LEFT, RIGHT, DOWN, OK, BACK }) => {
   pc = await fixture.start(47855);
   try {
   const txt = (sel) => ev(`(document.querySelector('${sel}')||{}).textContent||''`), P = '#player-panel', V = `document.getElementById('video')`, card = `document.getElementById('player-card').textContent`;
@@ -37,6 +37,18 @@ require('./harness').run(5188, 9340, async ({ SCALE, sleep, check, ev, key, unti
   await key(RIGHT); check('picture appears above the timeline', await until(shown, 6000)); await key(RIGHT); await sleep(250); await look('opt-frames'); check('it is inside the screen', await inside('#osd-bubble, #osd-bubble .still')); await until(playing); await sleep(1200);
   await ev(`Object.defineProperty(${V},'duration',{value:600,configurable:true})`); await key(UP); await key(RIGHT); await sleep(700); check('"Go to" shows pictures too', await ev(shown)); await look('opt-goto'); await ev(`delete ${V}.duration`); await back();
 
+  // BACK: first the bar, then the video
+  const bar = "!document.getElementById('osd').classList.contains('hidden')", on = `IPTV.Player.isOpen()`, movie = async () => { await ev(`IPTV.Player.close()`); await open('/The Movie/'); await until(playing); await ev(`${V}.currentTime=5`); await sleep(500); };
+  const twice = async (name) => { const seen = await ev(bar); await key(BACK); const first = await ev(`${on}&&!(${bar})&&!${V}.paused`); await sleep(1200); const calm = await ev(`${on}&&!(${bar})`); await key(BACK); check('BACK hides the bar, BACK again leaves: ' + name, seen && first && calm && !await ev(on), [seen, first, calm, await ev(on)]); };
+  await movie(); await twice('just started');
+  await movie(); await key(DOWN); await twice('on a button');
+  await movie(); await key(RIGHT, 2); await key(BACK); await sleep(1300); check('BACK while moving forward: the video goes there, the bar stays away', await ev(`${on}&&!(${bar})&&${V}.currentTime>20`), await ev(`${V}.currentTime`)); await key(BACK); check('and the next BACK leaves', !await ev(on));
+  await movie(); await ev(`Object.defineProperty(${V},'duration',{value:600,configurable:true})`); await key(UP); check('"Go to" is open', await ev(`!!document.getElementById('osd-jump')`)); await twice('in "Go to"'); await ev(`delete ${V}.duration`);
+  await movie(); await options(); await key(BACK); check('BACK closes the options, the bar stays away', await ev(`${on}&&!(${bar})`) && !await txt(P)); await key(BACK); check('then BACK leaves', !await ev(on));
+  await movie(); await until(`!(${bar})`, 12000); await key(BACK); check('without the bar one BACK leaves', !await ev(on));
+  await movie(); await key(BACK); await mouse('mouseMoved', 700, 300); await mouse('mouseMoved', 712, 306); check('a small movement of the pointer does not bring the bar back', !await ev(bar)); await sleep(2100); await mouse('mouseMoved', 760, 330); check('later the pointer shows it again', await ev(bar));
+  await movie(); await ev(`[0,1,1,1].forEach(function(r){var e=new KeyboardEvent('keydown',{keyCode:27,repeat:!!r,bubbles:true});document.dispatchEvent(e)})`); check('holding BACK only hides the bar', await ev(`${on}&&!(${bar})`)); await movie();
+
   // details, repeat, sleep
   await options(); await pick('/^Video details/'); await sleep(1300); const d = await txt(P); check('details show the formats', /Picture formatH\.264/.test(d) && /Sound formatAAC/.test(d) && /MP4/.test(d) && /seconds/.test(d), d); await look('opt-details'); await back();
   await pick('/^Repeat/'); check('repeat is on', /Repeat.*On/.test(await row()), await row()); await back(); await ev(`${V}.currentTime=${V}.duration-0.4`); check('video starts again', await until(`${V}.currentTime>0.2&&${V}.currentTime<10&&${playing}`, 15000), await ev(`${V}.currentTime`));
@@ -61,7 +73,7 @@ require('./harness').run(5188, 9340, async ({ SCALE, sleep, check, ev, key, unti
   await key(OK); await until(`document.querySelectorAll('${P} .row').length===2`, 5000); const past = await ev(`[].map.call(document.querySelectorAll('${P} .row'),function(r){return r.textContent})`); check('past programs: newest first, only finished and kept ones', past.length === 2 && /نشرة الأخبار/.test(past[0]) && /Morning film/.test(past[1]), past); await look('opt-past');
   await key(DOWN); await key(OK); check('past program plays', await until(`${playing}&&/Morning film/.test(document.getElementById('osd').textContent)`, 60000), await txt('#osd'));
   const asked = provider.paths[provider.paths.length - 1], own = new Date(Date.now() - 3 * 3600000).toISOString(); check('it is asked for in the time of the provider', new RegExp(`^/timeshift/u/p/90/${own.slice(0, 10)}:${own.slice(11, 13)}-\\d\\d/61\\.m3u8$`).test(asked), [asked, own]); await sleep(300); await look('opt-past-plays');
-  check('no subtitles search, no resume point', !/Subtitles/.test(await txt('.osd .controls'))); await key(DOWN); await key(BACK); check('BACK returns to the channel', await until(`${playing}&&/Channel 61/.test(document.getElementById('osd').textContent)`, 60000)); check('history has only the channels', !/Morning/.test(await ev(`JSON.stringify(localStorage)`))); await key(BACK); check('BACK again leaves the player', !await ev(`IPTV.Player.isOpen()`));
+  check('no subtitles search, no resume point', !/Subtitles/.test(await txt('.osd .controls'))); await key(DOWN); await key(BACK); check('first BACK only hides the bar', await ev(`IPTV.Player.isOpen()&&!(${bar})`) && /Morning/.test(await txt('#osd'))); await key(BACK); check('BACK returns to the channel', await until(`${playing}&&/Channel 61/.test(document.getElementById('osd').textContent)`, 60000)); check('history has only the channels', !/Morning/.test(await ev(`JSON.stringify(localStorage)`))); await key(BACK); check('on a channel the first BACK hides the bar', await ev(`IPTV.Player.isOpen()&&!(${bar})`)); await key(BACK); check('BACK again leaves the player', !await ev(`IPTV.Player.isOpen()`));
 
   // Arabic
   await ev(`IPTV.Store.setSetting('lang','ar');location.reload()`); await sleep(900); await until(ready); await sleep(1200); await ev(`IPTV.PC.library().then(function(l){window.L=l;return 1})`); await open('/The Movie/'); await until(playing, 30000); await key(DOWN); await key(RIGHT, 9); await key(OK); await sleep(300); check('Arabic options', /^خيارات/.test(await title()), await title()); await look('opt-ar-menu'); await pick('/شكل الترجمة/'); await sleep(300); await look('opt-ar-style'); await back(); await pick('/مؤقت النوم/'); await sleep(200); await look('opt-ar-sleep'); await back(); await pick('/تفاصيل/'); await back(); await pick('/^الصورة/'); await back(); await back(); await ev(`IPTV.Player.close()`);

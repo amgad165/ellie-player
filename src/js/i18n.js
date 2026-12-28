@@ -109,6 +109,18 @@
     'Enter the code shown in Ellie for PC on your computer.': 'أدخل الرمز الظاهر في Ellie for PC على الكمبيوتر.', 'The code has 6 digits': 'يتكون الرمز من 6 أرقام', '{0} cannot be reached': 'تعذر الوصول إلى {0}', 'Connect another PC': 'توصيل كمبيوتر آخر',
     'Your PC is looking for videos': 'الكمبيوتر يبحث عن الفيديوهات', 'No videos yet': 'لا توجد فيديوهات بعد', 'This page updates by itself.': 'تتحدث هذه الصفحة تلقائيًا.', 'No videos were found in the shared folders.': 'لم يتم العثور على فيديوهات في المجلدات المشتركة.', 'Open Ellie for PC on your computer and add a folder with videos.': 'افتح Ellie for PC على الكمبيوتر وأضف مجلدًا به فيديوهات.',
     'Refresh': 'تحديث', 'All videos': 'كل الفيديوهات', 'Recently added': 'أضيف مؤخرًا', 'You stopped at {0}.': 'توقفت عند {0}.', 'Play from start': 'تشغيل من البداية',
+    /* appearance */
+    'Appearance': 'المظهر', 'Colors and layout of the app.': 'ألوان التطبيق وطريقة عرض المحتوى.', 'Change': 'تغيير', 'Colors': 'الألوان', 'Layout': 'طريقة العرض',
+    'Midnight blue': 'أزرق داكن', 'Pink': 'وردي', 'Purple': 'بنفسجي', 'Green': 'أخضر', 'Warm red': 'أحمر دافئ', 'Pure black': 'أسود', 'Christmas': 'الكريسماس',
+    'Cinema': 'سينما', 'Classic': 'كلاسيكي', 'Simple': 'بسيط',
+    'Large pictures and rows of posters. Best for movies and series.': 'صور كبيرة وصفوف من الملصقات. الأفضل للأفلام والمسلسلات.',
+    'Menu at the side and lists of names. Best for large playlists.': 'القائمة على الجانب والمحتوى بالأسماء. الأفضل لقوائم التشغيل الكبيرة.',
+    'A few big buttons and large text. Best for parents and children.': 'أزرار كبيرة قليلة وخط كبير. الأفضل للوالدين والأطفال.',
+    'The Christmas colors come by themselves from December 20 to January 7.': 'تظهر ألوان الكريسماس تلقائيًا من 20 ديسمبر إلى 7 يناير.',
+    'Merry Christmas! Your own color comes back after January 7.': 'عيد ميلاد مجيد! يعود اللون الذي اخترته بعد 7 يناير.',
+    'Choose Christmas to use its colors until January 7.': 'اختر الكريسماس لاستخدام ألوانه حتى 7 يناير.',
+    'Categories': 'الفئات', 'Category: {0}': 'الفئة: {0}', 'Choose a category': 'اختر فئة',
+    'Movies and series you start will be here.': 'ستظهر هنا الأفلام والمسلسلات التي تبدأ مشاهدتها.',
     /* messages from the server code */
     'The server did not respond in time.': 'لم يستجب الخادم في الوقت المناسب.', 'Cannot reach the server. Check the address and your internet connection.': 'تعذر الوصول إلى الخادم. تحقق من العنوان واتصال الإنترنت.', 'Wrong username or password, or the subscription has expired.': 'اسم المستخدم أو كلمة المرور غير صحيحة، أو انتهى الاشتراك.',
     'Server error ({0}).': 'خطأ في الخادم ({0}).', 'This address answered with a web page, not an IPTV server. Use the exact server address from your provider (it often has a port, e.g. http://server.com:8080).': 'هذا العنوان لصفحة ويب وليس لخادم IPTV. استخدم عنوان الخادم كما حصلت عليه من مزود الخدمة (غالبًا به رقم منفذ، مثل http://server.com:8080).',

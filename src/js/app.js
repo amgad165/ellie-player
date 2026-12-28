@@ -39,6 +39,15 @@
       home.focusMemo = memo;
     },
 
+    /** After another layout was chosen in Appearance: draw everything again and come back to the same place. */
+    relayout: function () {
+      stack.forEach(drop);
+      stack = []; Nav.memory = {}; Nav.current = null;
+      App.push(S.Home()); App.push(S.Settings(), 'go-tab');
+      Nav.focus(document.querySelector('.screen.active .to-look'));
+      App.push(S.Appearance(true), 'go-tab');
+    },
+
     /** Replace the whole stack with one screen. */
     reset: function (scr) {
       if (dialogState) closeDialog();
@@ -168,7 +177,7 @@
     var code = e.keyCode;
     var inInput = e.target && e.target.tagName === 'INPUT';
 
-    if (Player.isOpen() && !dialogState) { if (Player.onKey(code)) e.preventDefault(); return; }
+    if (Player.isOpen() && !dialogState) { if ((e.repeat && (code === KEY.BACK || code === KEY.ESC)) || Player.onKey(code)) e.preventDefault(); return; }
 
     // While typing, let the input keep left/right/backspace; up/down/back leave the field.
     if (inInput) {
@@ -246,9 +255,11 @@
     document.addEventListener('click', onPointer);
     document.addEventListener('wheel', onWheel);
     Player.init();
+    document.getElementById('lights').innerHTML = IPTV.look.lights();
     setInterval(function () {
       var t = u.fmtClock(new Date()), c = document.querySelectorAll('.clock');
       for (var i = 0; i < c.length; i++) c[i].textContent = t;
+      IPTV.look.apply();            // Christmas begins and ends while the app is open
     }, 5000);
     S.init(App);
 

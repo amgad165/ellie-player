@@ -67,6 +67,11 @@
 
   /* Line icons drawn as SVG: emoji look different (or are missing) on older TVs. */
   var ICONS = {
+    home: '<path d="M4 11.5L12 4.500l8 7M6 10v9.5h12V10M10 19.500v-5.500h4v5.500"/>',
+    tv: '<rect x="3.5" y="6" width="17" height="11.500" rx="1.500"/><path d="M8.500 20.500h7"/>',
+    film: '<rect x="3.500" y="5" width="17" height="14" rx="1.500"/><path d="M8 5v14M16 5v14M3.500 9.700H8M3.500 14.300H8M16 9.700h4.500M16 14.300h4.500"/>',
+    series: '<rect x="3.500" y="8.500" width="17" height="11.500" rx="1.500"/><path d="M6 5.500h12M8.500 2.700h7"/>',
+    pc: '<rect x="4.500" y="5" width="15" height="10.500" rx="1.500"/><path d="M2.500 19h19"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',

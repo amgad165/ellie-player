@@ -170,8 +170,8 @@
     return this.base + '/series/' + this.user + '/' + this.pass + '/' + ep.id + '.' + (ep.ext || 'mp4');
   };
 
-  Xtream.prototype.shortEpg = function (item) {
-    return this.api('get_short_epg', { stream_id: item.id, limit: 5 }).then(function (d) {
+  Xtream.prototype.shortEpg = function (item, limit) {
+    return this.api('get_short_epg', { stream_id: item.id, limit: limit || 5 }).then(function (d) {
       return arr(d && d.epg_listings).map(function (e) {
         return { title: IPTV.util.b64(e.title), desc: IPTV.util.b64(e.description), start: new Date(Number(e.start_timestamp) * 1000), end: new Date(Number(e.stop_timestamp) * 1000) };
       }).filter(function (e) { return e.end > new Date(); });

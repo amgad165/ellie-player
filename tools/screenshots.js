@@ -1,7 +1,7 @@
 // Checks the main flows with the test playlist and saves the store screenshots to store/screenshots.   node tools/screenshots.js
 'use strict';
 const fs = require('fs'), path = require('path');
-require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, sleep, check, cdp, ev, key, type, mouse, until, shot, look, menu, click, clickOn, count, active, screenName, focus, playing, UP, LEFT, RIGHT, DOWN, OK, BACK }) => {
+require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, sleep, check, cdp, ev, key, leave, type, mouse, until, shot, look, menu, click, clickOn, count, active, screenName, focus, playing, UP, LEFT, RIGHT, DOWN, OK, BACK }) => {
   // add the M3U playlist using only the remote keys
   await shot('7-add-playlist');
   // the demo, with the remote only
@@ -30,7 +30,7 @@ require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, sleep, check, cd
   await key(OK); check('OK opens the channel list', await ev(`document.querySelectorAll('#player-panel .row').length===2`)); await look('panel');
   await key(DOWN); await key(OK); check('picking a channel plays it', await until(`${playing}&&/channel 2/.test(document.querySelector('#osd').textContent)`));
   await key(UP); await sleep(600); check('UP/DOWN changes channel', await until(playing) && await ev(`/Live test/.test(document.querySelector('#osd').textContent)`)); await look('live');
-  await key(BACK); check('BACK leaves the player', await ev(`!IPTV.Player.isOpen()`));
+  await leave(); check('BACK leaves the player', await ev(`!IPTV.Player.isOpen()`));
   await key(BACK, 2); check('BACK returns home', await ev(screenName) === 'home');
   check('video is hidden after playing', await ev(`getComputedStyle(document.getElementById('video')).visibility==='hidden'`));
   check('favorite is on Home', await count('[data-group=row-favs] .ch-tile') === 1);
@@ -59,7 +59,7 @@ require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, sleep, check, cd
   await key(BACK, 3); await sleep(1500); check('home again', await ev(screenName) === 'home');
   check('Home offers to resume', /Resume, (\d+ h )?\d+ min left/.test(await ev(`document.querySelector('.hero').textContent`))); await key(UP); await key(DOWN); await shot('1-home');
   await key(OK); check('Resume on Home continues the movie', await until(`document.getElementById('video').currentTime>60&&${playing}`, 60000));
-  await key(BACK); check('back on Home after playing', await ev(screenName) === 'home' && await ev(`!IPTV.Player.isOpen()`));
+  await leave(); check('back on Home after playing', await ev(screenName) === 'home' && await ev(`!IPTV.Player.isOpen()`));
 
   // search
   await menu(5); check('menu opens Search', await ev(screenName) === 'search');

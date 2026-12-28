@@ -1,6 +1,7 @@
 /* Long lists and poster grids. Only the entries near the screen exist, so 20,000 movies are as light as 20.
  * new IPTV.List({el, items, cols, w, h, render(item, i), horizontal, margin, onEdge(dir)})
  *   render returns an element that is focusable, or contains the focusable part first. An optional
+ *   skip(item) marks headings between the entries: they are drawn, but never chosen.
  *   el._load() is called when the list stands still: pictures are not requested while rushing past.
  */
 (function () {
@@ -68,10 +69,12 @@
       else if (top + this.size + this.margin > pos + v) pos = top + this.size + this.margin - v;
       this.scrollTo(pos, still);
     },
+    heading: function (i) { return !!this.o.skip && this.o.skip(this.items[i]); },
     el: function (i) { var e = this.live[i]; return e ? (e.classList.contains('focusable') ? e : e.querySelector('.focusable')) : null; },
     focus: function (i, still) {
       if (!this.items.length) return false;
       i = Math.max(0, Math.min(this.items.length - 1, i));
+      if (this.heading(i)) { i += i < this.last && i ? -1 : 1; if (i >= this.items.length) return false; }     // every heading has entries below it
       this.reveal(i, still); this.last = i;
       Nav.focus(this.el(i));
       return true;
@@ -82,7 +85,7 @@
       var i = this.indexOf(Nav.current), n = this.items.length, c = this.cols;
       if (i < 0) return false;
       var back = this.o.horizontal ? 'left' : 'up', fwd = this.o.horizontal ? 'right' : 'down';
-      if (dir === back && i >= c) return this.focus(i - c);
+      if (dir === back && i >= c && !(i === 1 && this.heading(0))) return this.focus(i - c);
       if (dir === fwd) {
         if (i + c < n) return this.focus(i + c);
         if (Math.floor(i / c) < Math.floor((n - 1) / c)) return this.focus(n - 1);   // shorter last row

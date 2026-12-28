@@ -6,6 +6,7 @@
   <title>Ellie Player</title>
   <script src="js/config.js"></script>
   <script src="js/i18n.js"></script>   <!-- picks the language and css/app.css or css/app-rtl.css -->
+  <script src="js/look.js"></script>   <!-- color theme and layout -->
 </head>
 <body>
   <!-- Outside #stage: LG wants the video to fill the window, without any CSS transform on it. -->
@@ -13,6 +14,7 @@
   <canvas id="freeze" class="hidden"></canvas>
   <div id="stage">
     <div id="screens"></div>
+    <div id="lights"></div>
     <div id="player" class="hidden">
       <div id="player-spinner" class="spinner hidden"></div>
       <div id="player-subs" class="hidden" dir="auto"></div>

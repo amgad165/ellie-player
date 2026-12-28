@@ -3,7 +3,7 @@
 const fixture = require('./pc-fixture');
 const PC_PORT = 47921;
 let pc;
-require('./harness').run(5182, 9334, async ({ sleep, check: report, ev, key, type, until, shot, look, menu, count, active, screenName, focus, playing, UP, RIGHT, LEFT, DOWN, OK, BACK }) => {
+require('./harness').run(5182, 9334, async ({ sleep, check: report, ev, key, leave, type, until, shot, look, menu, count, active, screenName, focus, playing, UP, RIGHT, LEFT, DOWN, OK, BACK }) => {
   pc = await fixture.start(PC_PORT);
   const check = (name, ok, extra) => { report(name, ok, extra); if (!ok) throw new Error('stopped at the first failure'); };   // later steps depend on earlier ones
   try {
@@ -41,19 +41,19 @@ require('./harness').run(5182, 9334, async ({ sleep, check: report, ev, key, typ
   await ev(`document.getElementById('video').dispatchEvent(new Event('error'))`);   // small files are fully buffered, so force the break
   check('player reports or repairs a lost PC', gone || await until(`/onnect/.test(document.getElementById('player-status').textContent)`, 5000)); await look('pc-lost');
   await pc.run(); check('video continues when the PC is back', await until(`${playing}&&${time}>40`, 40000), await ev(time));
-  await key(BACK); check('progress is shown on the card', await count('.card .bar') === 1);
-  await key(OK); check('resume is offered', /Resume/.test(await ev(dialog)), await ev(dialog)); await key(OK); check('resume continues', await until(`${playing}&&${time}>38`)); await key(BACK);
+  await leave(); check('progress is shown on the card', await count('.card .bar') === 1);
+  await key(OK); check('resume is offered', /Resume/.test(await ev(dialog)), await ev(dialog)); await key(OK); check('resume continues', await until(`${playing}&&${time}>38`)); await leave();
 
   // broken file, series
   await key(LEFT); await key(OK); check('unsupported file is explained', await until(`/may not support the format/.test(document.getElementById('player-card').textContent)`, 30000)); await key(BACK);
   await key(BACK); await key(DOWN, 2); await key(OK); check('folder shows its videos', await count('.card') === 1 && /Other/.test(await ev(focus)), await ev(focus));
   await key(BACK); await key(DOWN); await key(OK); await key(OK); await until(playing); await ev(`document.getElementById('video').currentTime=51.5`);
   check('next episode is offered', await until(`/Next episode.*S01E02/.test(document.getElementById('player-card').textContent)`, 15000), await text('#player-card')); await key(OK);
-  check('next episode plays', await until(`${playing}&&/S01E02/.test(document.getElementById('osd').textContent)`)); await key(BACK);
+  check('next episode plays', await until(`${playing}&&/S01E02/.test(document.getElementById('osd').textContent)`)); await leave();
 
   // home, search
   await key(BACK, 2); check('Home resumes the PC video', await until(`/The Movie.*Resume/.test((document.querySelector('.screen.active .hero')||{}).textContent)`), await text(active + '.hero')); await sleep(800); await look('pc-home');
-  await key(OK); check('Resume on Home plays it', await until(`${playing}&&${time}>38`)); await key(BACK);
+  await key(OK); check('Resume on Home plays it', await until(`${playing}&&${time}>38`)); await leave();
   await key(UP); await key(RIGHT, 2); await key(OK); await key(UP); await key(OK); await type('show'); await key(OK);
   check('search finds PC videos', await until(`document.querySelectorAll('${active}.card.wide').length===3`), await count('.card')); await look('pc-search'); await key(BACK);
 

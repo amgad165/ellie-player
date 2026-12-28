@@ -39,6 +39,8 @@ exports.run = (PORT, DEBUG, body) => (async () => {
       return r.result.value;
     };
     const key = async (code, n = 1) => { for (let i = 0; i < n; i++) { await cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', windowsVirtualKeyCode: code }); await cdp('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: code }); await sleep(80); } };
+    /** Out of the player: BACK hides the bar if it is there, the next BACK leaves. */
+    const leave = async () => { if (await ev(`!document.getElementById('osd').classList.contains('hidden')`)) await key(27); await key(27); if (await ev(`IPTV.Player.isOpen()`)) check('BACK leaves the player', false, await ev(`document.getElementById('osd').className`)); };
     const type = (text) => cdp('Input.insertText', { text });
     const mouse = (t, x, y, more) => cdp('Input.dispatchMouseEvent', { type: t, x: x * SCALE, y: y * SCALE, ...more });   // x, y on the 1920x1080 design
     const until = async (expr, ms = 30000) => { for (let t = 0; t < ms; t += 250) { if (await ev(expr)) return true; await sleep(250); } return false; };
@@ -60,7 +62,7 @@ exports.run = (PORT, DEBUG, body) => (async () => {
     const active = '.screen.active ';
     const count = (sel) => ev(`document.querySelectorAll('${active}${sel}').length`);
 
-    await body({ SCALE, PORT, OUT, dir, sleep, check, cdp, ev, key, type, mouse, until, shot, look, menu, click, clickOn, count, active, screenName, focus, playing, errors, LEFT, UP, RIGHT, DOWN, OK, BACK });
+    await body({ SCALE, PORT, OUT, dir, sleep, check, cdp, ev, key, leave, type, mouse, until, shot, look, menu, click, clickOn, count, active, screenName, focus, playing, errors, LEFT, UP, RIGHT, DOWN, OK, BACK });
     check('page has the size ' + W + 'x' + H, await ev(`innerWidth===${W}&&innerHeight===${H}&&document.documentElement.scrollWidth<=${W}`));
     check('no script errors', errors.length === 0, errors);
   } finally {

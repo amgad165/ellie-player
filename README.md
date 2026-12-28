@@ -19,6 +19,7 @@ The app then organizes Live TV, Movies and Series and plays them. **The app ship
 - Categories a provider names in two languages show only the half in the language of the app
 - Home: Continue watching, favorite and recent channels, new movies and series, top rated, recently watched
 - Lists are saved on the TV: the app opens at once and updates in the background; sections reopen where the user left them
+- Appearance (Settings): seven color themes (Christmas comes by itself from December 20 to January 7) and three layouts: Cinema, Classic (side menu and lists), Simple (few large buttons)
 - English and Arabic, mirrored from right to left; follows the TV language, or choose it on the first page or in Settings
 - Settings: live format (HLS `.m3u8` / MPEG-TS `.ts`, with automatic fallback), adult categories hidden until a parental PIN is entered
 - Remote: arrows/OK/BACK (461), media keys, and Magic Remote pointer (hover + click)
@@ -32,6 +33,7 @@ src/            the packaged app (this folder becomes the .ipk)
   js/api.js     Xtream + M3U sources (same interface)
   js/pc.js      finds, pairs with and reads the PC; js/pc-screens.js is its page
   js/nav.js     remote-control spatial navigation
+  js/look.js    color themes, Christmas dates, layouts and the logo
   js/player.js  full-screen player and OSD
   js/library.js lists saved on the TV, name clean-up, search
   js/subtitles.js  online subtitles: search, sign-in, download, saved ones
@@ -66,7 +68,7 @@ In the browser, API calls go through `/proxy` because of CORS. On the TV the app
 
 ## Store submission
 Everything for LG Seller Lounge is in `store/`; start with `store/SUBMISSION.md`.
-`npm test` runs every check, three at a time. `tools/screenshots.js`: main checks, and remakes the store screenshots; `test-player.js`: series, TV guide,
+`npm test` runs every check, three at a time. `tools/screenshots.js`: main checks, and remakes the store screenshots; `test-look.js`: themes and layouts; `test-player.js`: series, TV guide,
 errors; `test-smart.js`: search, saved lists, long lists; `test-watch.js`: "Go to", reconnecting, history.
 `npm run build-pc` builds `out/EllieForPC.exe` (uses the C# compiler that is part of Windows); check it with
 `node tools/test-pc.js` (program alone) and `node tools/test-mypc.js` (with the TV app). It is not code-signed yet.
