@@ -42,7 +42,7 @@ let pc;
 require('./harness').run(5187, 9339, async ({ SCALE, sleep, check, ev, key, leave, type, until, look, active, focus, playing, UP, LEFT, RIGHT, DOWN, OK, BACK }) => {
   pc = await fixture.start(47833);
   try {
-  const txt = (sel) => ev(`(document.querySelector('${sel}')||{}).textContent||''`), panel = '#player-panel', shown = `document.getElementById('player-subs').textContent`, dialog = `document.getElementById('dialog').textContent`, ready = `!!(window.IPTV&&IPTV.App&&document.querySelector('.screen.active'))`;
+  const txt = (sel) => ev(`(document.querySelector('${sel}')||{}).textContent||''`), panel = '#player-panel', shown = `document.getElementById('player-subs').textContent`, dialog = `document.getElementById('dialog').textContent`, ready = `!!(window.IPTV&&IPTV.App&&document.querySelector('.screen.active')&&!document.querySelector('#loader.boot'))`;
   const on = () => ev(`IPTV.config.subtitles={key:'test-key',api:'http://localhost:5197/api/v1'};1`);
   const login = async () => { await ev(`IPTV.App.login({type:'xtream',name:'Big',server:'http://localhost:5193',username:'u',password:'p'},true)`); await until(`document.querySelectorAll('[data-group=row-new-series] .card').length>5`); };
   const openMenu = async () => { await key(DOWN); await key(RIGHT, 7); await key(LEFT); check('Subtitles button is before the last one', /Subtitles|الترجمة/.test(await txt('.osd .btn.focused')), await txt('.osd .controls')); await key(OK); };

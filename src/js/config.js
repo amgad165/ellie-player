@@ -3,8 +3,8 @@
   'use strict';
   var IPTV = window.IPTV = window.IPTV || {};
   IPTV.config = {
-    name: 'Ellie Player',
-    version: '1.5.0',
+    name: 'Ellie Pro Player',
+    version: '1.6.0',
     demo: 'https://amgad165.github.io/ellie/test.m3u',   // free test videos behind "Try the demo"
     pcPage: 'amgad165.github.io/ellie',          // where people download Ellie for PC
     // Key of the app from https://www.opensubtitles.com/en/consumers. Empty = no online subtitles in the app.

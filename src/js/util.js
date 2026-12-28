@@ -160,7 +160,7 @@
     toastTimer = setTimeout(function () { el.classList.add('hidden'); }, ms || 3000);
   }
 
-  var loaderCount = 0;
+  var loaderCount = 1;      // 1: the loading screen of the start, see endBoot in app.js
   function showLoader(text) {
     loaderCount++;
     document.getElementById('loader-text').textContent = text || T('Loading…');

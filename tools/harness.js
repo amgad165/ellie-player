@@ -45,6 +45,7 @@ exports.run = (PORT, DEBUG, body) => (async () => {
     const mouse = (t, x, y, more) => cdp('Input.dispatchMouseEvent', { type: t, x: x * SCALE, y: y * SCALE, ...more });   // x, y on the 1920x1080 design
     const until = async (expr, ms = 30000) => { for (let t = 0; t < ms; t += 250) { if (await ev(expr)) return true; await sleep(250); } return false; };
     const shot = async (name, dir) => fs.writeFileSync(path.join(dir || OUT, name + '.png'), Buffer.from((await cdp('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
+    const started = `!!(window.IPTV && IPTV.App && document.querySelector('.screen.active') && !document.querySelector('#loader.boot'))`;   // the loading screen is gone
     const screenName = `document.querySelector('.screen.active').getAttribute('data-screen')`;
     const focus = `(IPTV.Nav.current ? IPTV.Nav.current.textContent : '')`;
     const playing = `(function(){var v=document.getElementById('video');return !v.paused&&v.currentTime>0.5&&v.videoWidth>0})()`;
@@ -52,8 +53,10 @@ exports.run = (PORT, DEBUG, body) => (async () => {
 
     await cdp('Network.enable'); await cdp('Runtime.enable'); await cdp('Page.enable');
     await cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+    // PLAIN: pictures for the store show the normal colors, also at Christmas
+    if (process.env.PLAIN) await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `if(!localStorage.getItem('iptvp.settings')){var d=new Date();localStorage.setItem('iptvp.settings',JSON.stringify({xmasSkip:d.getMonth()?d.getFullYear():d.getFullYear()-1}))}` });
     await cdp('Page.navigate', { url: `http://localhost:${PORT}/` });
-    await until(`!!(window.IPTV && IPTV.App && document.querySelector('.screen.active'))`);
+    await until(started);
 
     const menu = async (n) => { await key(UP, 6); await key(LEFT, 7); await key(RIGHT, n); await key(OK); };   // 0 Home, 1 Live TV, 2 Movies, 3 Series, 4 My PC, 5 Search, 6 Settings
     const click = async (x, y) => { await mouse('mouseMoved', x, y); await mouse('mousePressed', x, y, { button: 'left', clickCount: 1 }); await mouse('mouseReleased', x, y, { button: 'left', clickCount: 1 }); await sleep(200); };
@@ -62,7 +65,7 @@ exports.run = (PORT, DEBUG, body) => (async () => {
     const active = '.screen.active ';
     const count = (sel) => ev(`document.querySelectorAll('${active}${sel}').length`);
 
-    await body({ SCALE, PORT, OUT, dir, sleep, check, cdp, ev, key, leave, type, mouse, until, shot, look, menu, click, clickOn, count, active, screenName, focus, playing, errors, LEFT, UP, RIGHT, DOWN, OK, BACK });
+    await body({ SCALE, PORT, OUT, dir, started, sleep, check, cdp, ev, key, leave, type, mouse, until, shot, look, menu, click, clickOn, count, active, screenName, focus, playing, errors, LEFT, UP, RIGHT, DOWN, OK, BACK });
     check('page has the size ' + W + 'x' + H, await ev(`innerWidth===${W}&&innerHeight===${H}&&document.documentElement.scrollWidth<=${W}`));
     check('no script errors', errors.length === 0, errors);
   } finally {

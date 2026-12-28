@@ -2,15 +2,18 @@
 'use strict';
 const state = require('./sample-provider')(5203);
 require('./harness').run(5204, 9354, async ({ SCALE, sleep, check, cdp, ev, key, leave, until, look, count, active, screenName, focus, playing, click, clickOn, LEFT, UP, RIGHT, DOWN, OK, BACK }) => {
-  const ready = `!!(window.IPTV&&IPTV.App&&document.querySelector('.screen.active'))`, attr = (a) => ev(`document.documentElement.getAttribute('data-${a}')`), is = (cls) => ev(`!!IPTV.Nav.current&&IPTV.Nav.current.classList.contains('${cls}')`);
+  const ready = `!!(window.IPTV&&IPTV.App&&document.querySelector('.screen.active')&&!document.querySelector('#loader.boot'))`, attr = (a) => ev(`document.documentElement.getAttribute('data-${a}')`), is = (cls) => ev(`!!IPTV.Nav.current&&IPTV.Nav.current.classList.contains('${cls}')`);
   const reload = async () => { await cdp('Page.reload'); await sleep(500); await until(ready); }, set = (o) => ev(`(function(){var o=${JSON.stringify(o)};Object.keys(o).forEach(function(k){IPTV.Store.setSetting(k,o[k])});IPTV.look.apply()})()`);
   const color = (v) => ev(`getComputedStyle(document.documentElement).getPropertyValue('--${v}').trim()`), text = (sel) => ev(`(document.querySelector('${active}${sel}')||{}).textContent||''`);
   const theme = (date) => ev(`IPTV.look.theme(new Date(${date}))`);
   // boxes that leave the screen or lie on each other
-  const outside = () => ev(`[].filter.call(document.querySelectorAll('.screen.active .btn,.screen.active .chip,.screen.active .nav-item,.screen.active h1,.screen.active .look,.screen.active .tile,.screen.active .row,.screen.active .info > *,.screen.active .setting .r'),function(e){if(!e.offsetParent||e.closest('.list-in,[data-scroll]'))return false;var r=e.getBoundingClientRect();return r.width&&(r.left<0||r.right>innerWidth+1||r.bottom>innerHeight||r.top<0)}).map(function(e){return e.className+' '+e.textContent.slice(0,30)})`);
-  const crossing = () => ev(`(function(){var l=[].filter.call(document.querySelectorAll('.screen.active .page-title,.screen.active .tools .chip,.screen.active .cats,.screen.active .items,.screen.active .info,.screen.active .guide:not(.long),.screen.active .nav.side,.screen.active .search-side,.screen.active .search-area,.screen.active .setting-list,.screen.active .look-page'),function(e){return e.offsetParent}),o=[];l.forEach(function(a,i){l.slice(i+1).forEach(function(b){if(a.contains(b)||b.contains(a))return;var p=a.getBoundingClientRect(),q=b.getBoundingClientRect(),x=Math.min(p.right,q.right)-Math.max(p.left,q.left),y=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(x>2&&y>2)o.push(a.className+' / '+b.className)})});return o})()`);
+  const outside = () => ev(`[].filter.call(document.querySelectorAll('.screen.active .btn,.screen.active .chip,.screen.active .nav-item,.screen.active h1,.screen.active .look,.screen.active .tile,.screen.active .row,.screen.active .about-title > *,.screen.active .setting .r'),function(e){if(!e.offsetParent||e.closest('.list-in,[data-scroll]'))return false;var r=e.getBoundingClientRect();return r.width&&(r.left<0||r.right>innerWidth+1||r.bottom>innerHeight||r.top<0)}).map(function(e){return e.className+' '+e.textContent.slice(0,30)})`);
+  const crossing = () => ev(`(function(){var l=[].filter.call(document.querySelectorAll('.screen.active .page-title,.screen.active .tools .chip,.screen.active .cats,.screen.active .items,.screen.active .about-title,.screen.active .guide:not(.long),.screen.active .nav.side,.screen.active .search-side,.screen.active .search-area,.screen.active .setting-list,.screen.active .look-page'),function(e){return e.offsetParent}),o=[];l.forEach(function(a,i){l.slice(i+1).forEach(function(b){if(a.contains(b)||b.contains(a))return;var p=a.getBoundingClientRect(),q=b.getBoundingClientRect(),x=Math.min(p.right,q.right)-Math.max(p.left,q.left),y=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(x>2&&y>2)o.push(a.className+' / '+b.className)})});return o})()`);
   const view = async (name) => { await sleep(500); await look(name); const o = await outside(), c = await crossing(); check(name + ' fits', !o.length && !c.length, [o, c]); };
   const go = async (id) => { await ev(`IPTV.App.go('${id}')`); await until(`document.querySelectorAll('${active}.li').length>3`); await sleep(300); };
+
+  // is a Christmas picture shown there?
+  const deco = (sel, part) => ev(`(function(){var e=document.querySelector('${active}${sel}')||document.querySelector('${sel}');if(!e)return false;var s=getComputedStyle(e,'${part || ''}');return getComputedStyle(e).display!=='none'&&s.content!=='none'&&/xmas/.test(s.backgroundImage)})()`);
 
   /* ---------- themes ---------- */
   for (const [d, want] of [['2026,11,19,23,59', 'midnight'], ['2026,11,20', 'christmas'], ['2026,11,31', 'christmas'], ['2027,0,1', 'christmas'], ['2027,0,7,23,59', 'christmas'], ['2027,0,8', 'midnight'], ['2027,6,1', 'midnight'], ['2027,11,25', 'christmas']])
@@ -32,8 +35,8 @@ require('./harness').run(5204, 9354, async ({ SCALE, sleep, check, cdp, ev, key,
   check('Settings opens Appearance', await ev(screenName) === 'appearance' && await count('.colors .look') === 7 && await count('.look') === 10); await view('appearance');
   check('it starts on the color in use', await text('.look.focused .name') === 'Midnight blue');
   await key(RIGHT); await key(OK); check('OK uses a color at once', await attr('theme') === 'pink' && await color('blue') === '#ff5c93' && await text('.colors .selected .name') === 'Pink');
-  check('the ring and the buttons have it too', await ev(`getComputedStyle(document.querySelector('.nav .mark svg')).backgroundColor`) === 'rgb(194, 37, 95)');
-  await key(LEFT, 3); await key(RIGHT, 6); await key(OK); check('Christmas can be chosen on any day', await attr('theme') === 'christmas' && await ev(`document.getElementById('lights').getBoundingClientRect().height>20`)); await look('christmas');
+  check('the logo keeps its own colors', await ev(`getComputedStyle(document.querySelector('.nav .mark svg')).backgroundColor`) === 'rgb(255, 240, 244)');
+  await key(LEFT, 3); await key(RIGHT, 6); await key(OK); check('Christmas can be chosen on any day', await attr('theme') === 'christmas' && await deco('.nav','::before')); await look('christmas');
   await key(LEFT, 4); await key(OK); check('purple', await attr('theme') === 'purple');
   await clock('2026,11,24'); check('Christmas begins while the app is open', await attr('theme') === 'christmas');
   await ev(`IPTV.App.back()`); await key(OK); check('the page says that it ends by itself', /January 7/.test(await text('.note')) && await text('.colors .selected .name') === 'Christmas');
@@ -47,19 +50,19 @@ require('./harness').run(5204, 9354, async ({ SCALE, sleep, check, cdp, ev, key,
   const t0 = Date.now(); await key(OK); check('Classic is used at once (' + (Date.now() - t0) + ' ms)', await attr('layout') === 'classic' && await ev(screenName) === 'appearance' && await text('.look.focused .name') === 'Classic', await ev(focus)); await view('classic-appearance');
   await key(BACK); check('BACK goes to Settings, on the same button', await ev(screenName) === 'settings' && await is('to-look')); await view('classic-settings');
   await key(BACK); check('and Home', await ev(screenName) === 'home'); await until(`document.querySelectorAll('${active}.name-row').length>5`); await view('classic-home');
-  check('Home is a list with the title beside it', await is('name-row') && /WALL|Inception/.test(await ev(focus)) && (await text('.info .t')).length > 3, [await ev(focus), await text('.info')]);
-  await key(UP); check('headings are never chosen', await is('name-row')); await key(DOWN, 2); check('DOWN jumps over a heading', await is('name-row') && /Channel 41/.test(await ev(focus)), await ev(focus)); await sleep(300); check('a channel shows its guide', /Channel 41/.test(await text('.info .guide .t')));
+  check('Home is a list with the title beside it', await is('name-row') && /WALL|Inception/.test(await ev(focus)) && (await text('.about-title .t')).length > 3, [await ev(focus), await text('.about-title')]);
+  await key(UP); check('headings are never chosen', await is('name-row')); await key(DOWN, 2); check('DOWN jumps over a heading', await is('name-row') && /Channel 41/.test(await ev(focus)), await ev(focus)); await sleep(300); check('a channel shows its guide', /Channel 41/.test(await text('.about-title .guide .t')));
   await key(UP); check('UP jumps back over it', await is('name-row') && !/Channel/.test(await ev(focus)), await ev(focus)); await key(DOWN, 2);
   const here = await ev(focus); await key(LEFT); check('LEFT opens the menu on Home', await is('nav-item') && await ev(focus) === 'Home', await ev(focus)); await key(RIGHT); check('RIGHT returns to the same line', await ev(focus) === here, [here, await ev(focus)]);
   await key(BACK); check('BACK returns to the top', await is('name-row') && await ev(`IPTV.List.of(IPTV.Nav.current).last`) === 1); await key(BACK); check('then asks before leaving', /Exit/.test(await ev(`document.getElementById('dialog').textContent`))); await key(BACK);
 
   await key(LEFT); await key(DOWN); await key(OK); await sleep(900); await key(BACK); check('Home by BACK after using the menu: on its list', await ev(screenName) === 'home' && await is('name-row') && await ev(`document.querySelector('.screen.active').contains(IPTV.Nav.current)`), await ev(focus));
   await key(LEFT); await key(DOWN, 2); check('the menu goes up and down', await ev(focus) === 'Movies', await ev(focus)); await key(OK); await until(`document.querySelectorAll('${active}.name-row').length>5`); await view('classic-movies');
-  await key(RIGHT); await key(DOWN, 3); check('movies are a light list', await is('name-row') && await count('.name-row') < 30, await count('.name-row')); await sleep(700); check('with the story beside it', /A story/.test(await text('.info .plot')));
+  await key(RIGHT); await key(DOWN, 3); check('movies are a light list', await is('name-row') && await count('.name-row') < 30, await count('.name-row')); await sleep(700); check('with the story beside it', /A story/.test(await text('.about-title .plot')));
   const film = await ev(focus); await key(LEFT); check('LEFT goes to the categories', await is('cat')); await key(LEFT); check('and once more to the menu, which shows its names', await is('nav-item') && await ev(`document.querySelector('${active}.nav.side.open .nav-item span').offsetWidth>30`)); await look('classic-menu'); await key(RIGHT); check('RIGHT goes back to the categories', await is('cat') && !await count('.nav.open'));
   await key(RIGHT); check('and to the same movie', await ev(focus) === film, [film, await ev(focus)]); await key(UP, 5); check('UP reaches the sort button', /Sort/.test(await ev(focus)), await ev(focus)); await key(DOWN);
   await key(OK); check('OK opens the details', await ev(screenName) === 'details'); await view('classic-details'); await key(BACK); check('BACK returns to the list', await is('name-row'));
-  await go('live'); await view('classic-live'); await key(RIGHT); await key(DOWN); check('a channel has its star', await ev(`!!IPTV.Nav.current._fav`)); await key(OK); check('a channel plays', await until(playing, 60000)); check('the lights and menus are not over the video', await ev(`getComputedStyle(document.getElementById('lights')).display`) === 'none'); await leave(); check('and BACK returns to it', await is('row') && /Channel 2/.test(await ev(focus)), await ev(focus));
+  await go('live'); await view('classic-live'); await key(RIGHT); await key(DOWN); check('a channel has its star', await ev(`!!IPTV.Nav.current._fav`)); await key(OK); check('a channel plays', await until(playing, 60000)); check('the menus are not over the video', await ev(`getComputedStyle(document.querySelector('.nav')).visibility`) === 'hidden'); await leave(); check('and BACK returns to it', await is('row') && /Channel 2/.test(await ev(focus)), await ev(focus));
   await go('series'); await key(RIGHT); await key(OK); await until(`document.querySelectorAll('${active}.episodes .row').length===2`); await view('classic-series'); await key(RIGHT, 2); check('episodes are reached', await is('row')); await key(LEFT); check('LEFT goes to the buttons, not to the menu', await is('btn'), await ev(focus)); await key(LEFT, 2); check('then to the menu', await is('nav-item'));
   await ev(`IPTV.App.go('search')`); await sleep(900); await view('classic-search'); await key(LEFT); check('search: LEFT of the first key is the menu', await is('nav-item')); await key(RIGHT); check('and back', await is('key'));
   await ev(`IPTV.App.go('pc')`); await view('classic-pc');
@@ -81,6 +84,13 @@ require('./harness').run(5204, 9354, async ({ SCALE, sleep, check, cdp, ev, key,
   await key(UP); await key(RIGHT, 6); check('Settings are reached at the top', await ev(`IPTV.Nav.current.getAttribute('aria-label')`) === 'Settings'); await key(DOWN); check('DOWN returns to the buttons', await is('tile'));
 
   /* ---------- kept after a restart, Arabic, only a computer ---------- */
+  // the loading screen
+  await cdp('Page.reload'); const boot = `!!document.querySelector('#loader.boot')`;
+  check('the loading screen is there from the first moment', await until(`!!document.querySelector('#loader-logo .play')&&${boot}`, 4000)); await sleep(650); await look('boot');
+  check('it covers the screen, with the name', await ev(`(function(){var r=document.getElementById('loader').getBoundingClientRect();return r.left===0&&r.top===0&&Math.abs(r.width-innerWidth)<2&&Math.abs(r.height-innerHeight)<2&&/Ellie Pro Player/.test(document.getElementById('loader').textContent)})()`));
+  check('it goes away by itself', await until(`!document.querySelector('#loader.boot')&&document.getElementById('loader').classList.contains('hidden')`, 8000));
+  check('Home is ready behind it', await ev(`!!IPTV.App.lib.peek('vod')`));
+  await ev(`IPTV.util.showLoader('Connecting…')`); await sleep(400); await look('loader'); await ev(`IPTV.util.hideLoader()`); check('the loader closes', await ev(`document.getElementById('loader').classList.contains('hidden')`));
   await reload(); await until(`document.querySelectorAll('.tile').length===4`); check('the layout is kept after a restart', await attr('layout') === 'simple' && await ev(screenName) === 'home');
   await set({ lang: 'ar', layout: 'classic', theme: 'pink', xmasSkip: 2026 }); await reload(); await until(`document.querySelectorAll('${active}.name-row').length>5`); await sleep(300);
   check('Arabic: the menu is on the right', await ev(`document.querySelector('${active}.nav.side').getBoundingClientRect().right`) === 1920 * SCALE); await view('ar-classic-home');
@@ -92,5 +102,27 @@ require('./harness').run(5204, 9354, async ({ SCALE, sleep, check, cdp, ev, key,
     await set({ layout: l }); await ev(`IPTV.App.login({type:'pc',name:'PC'},true)`); await until(`IPTV.App.profile&&IPTV.App.profile.type==='pc'&&${screenName}==='pc'`); await key(BACK); await sleep(200);
     check(l + ' works with only a computer', await ev(screenName) === 'home' && await ev(`!!IPTV.Nav.current&&document.querySelector('.screen.active').contains(IPTV.Nav.current)`) && !/Live TV/.test(await text('.nav')), await ev(focus)); await view('pc-only-' + l);
   }
+
+  /* ---------- the Christmas pictures ---------- */
+  check('all Christmas pictures can be shown', await ev(`Promise.all(['tree.webp','snow.svg','snow-large.svg','ornaments.svg','ornaments-large.svg','hat.svg'].map(function(f){return new Promise(function(r){var i=new Image();i.onload=function(){r(i.naturalWidth>0)};i.onerror=function(){r(false)};i.src='xmas/'+f})})).then(function(l){return l.every(Boolean)})`));
+  await ev(`(function(){var p=IPTV.Store.profiles().filter(function(x){return x.type==='xtream'})[0];IPTV.App.login(p)})()`); await until(`IPTV.App.profile&&IPTV.App.profile.type==='xtream'&&!!IPTV.App.lib.peek('vod')`);
+  for (const lang of ['en', 'ar']) for (const l of ['cinema', 'classic', 'simple']) {
+    const n = 'xmas-' + lang + '-' + l;
+    await set({ lang, layout: l, theme: 'christmas', xmasSkip: 0 }); await cdp('Page.reload'); await until(`!!document.querySelector('#loader-logo .play')&&${boot}`, 4000); await sleep(450);
+    if (l === 'cinema') { check(n + ': tree and snow on the loading screen', await deco('.boot .xmas') && await deco('.boot .xmas', '::before') && await deco('.boot .loader-mark', '::after') && await ev(`document.querySelector('.loader-greet').offsetHeight>20`)); await look(n + '-boot'); }
+    await until(ready); await until(`${screenName}==='home'&&!!document.querySelector('${active}.${l === 'cinema' ? 'card' : l === 'classic' ? 'name-row' : 'tile'}')`); await sleep(500); await view(n);
+    check(n + ': hat on the logo', await deco('.nav .mark', '::after'));
+    if (l === 'cinema') check(n + ': the tree is beside the title, behind everything', await deco('.xmas', '::before') && await ev(`(function(){var a=document.querySelector('${active}.xmas').getBoundingClientRect(),h=document.querySelector('${active}.hero .btn').getBoundingClientRect();return a.right<h.left||a.left>h.right})()`));
+    if (l === 'cinema') check(n + ': the tree touches neither the poster nor the menu', await ev(`(function(){var s=${SCALE},x=document.querySelector('${active}.xmas'),c=getComputedStyle(x,'::before'),r=x.getBoundingClientRect(),a=r.left/s+parseFloat(c.left),b=a+parseFloat(c.width),t=r.top/s+parseFloat(c.top),p=document.querySelector('${active}.side-poster');p.classList.remove('hidden');var q=p.getBoundingClientRect();p.classList.add('hidden');return a>=0&&b<=1920&&q.width>100&&(q.right/s<=a||q.left/s>=b)&&t>=document.querySelector('${active}.nav').getBoundingClientRect().bottom/s})()`));
+    if (l !== 'cinema') check(n + ': no tree over the page', !await count('.xmas'));
+    check(n + (l === 'classic' ? ': the tree' : ': the ornaments') + ' touch no button', await deco('.nav', '::before') && await ev(`(function(){var s=${SCALE},n=document.querySelector('${active}.nav'),c=getComputedStyle(n,'::before'),r=n.getBoundingClientRect(),a=r.left/s+parseFloat(c.left),b=a+parseFloat(c.width),t=r.top/s+parseFloat(c.top),d=t+parseFloat(c.height);return a>=0&&b<=1920&&d<=1080&&[].every.call(n.querySelectorAll('.nav-item,.clock,.app-name'),function(e){var q=e.getBoundingClientRect();return !q.width||q.right/s<=a||q.left/s>=b||q.bottom/s<=t||q.top/s>=d})})()`));
+    if (l !== 'simple') { await go('vod'); await view(n + '-movies'); check(n + ': no tree in the lists', !await count('.xmas') && !(l === 'classic' && await deco('.nav.side', '::before'))); }
+    if (lang === 'en' && l === 'cinema') {
+      for (const id of ['live', 'search', 'settings', 'pc']) { await ev(`IPTV.App.go('${id}')`); await sleep(500); await view(n + '-' + id); }
+      await set({ xmasSkip: await ev(`IPTV.look.season()`), theme: 'midnight' }); await ev(`IPTV.App.go('home')`); await sleep(300);
+      check('no Christmas picture with another color', await attr('theme') === 'midnight' && !await deco('.xmas') && !await deco('.nav', '::before') && !await deco('.nav .mark', '::after'));
+    }
+  }
+  check('no text was missing at Christmas', await ev(`Object.keys(IPTV.i18n.missing).length`) === 0, await ev(`Object.keys(IPTV.i18n.missing)`));
   state.close();
 });

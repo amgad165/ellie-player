@@ -1,5 +1,5 @@
-// Generates the Ellie Player icons (src/icon.png 80x80, src/largeIcon.png 130x130, store/icon-400.png), store/logo.svg and pc/ellie.ico
-// with no dependencies: a rounded "E" whose middle arm is a play button. LG rejects rounded or transparent icons.
+// Generates the Ellie Pro Player icons (src/icon.png 80x80, src/largeIcon.png 130x130, store/icon-400.png), store/logo.svg and pc/ellie.ico
+// with no dependencies: three pink ribbons that fold into an "E", and a play button as its middle line. LG rejects rounded or transparent icons.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -21,10 +21,11 @@ function chunk(type, data) {
   return Buffer.concat([len, td, crc]);
 }
 
-/* The logo on a 400 x 400 square: a rounded E whose middle arm is a play button. [x, y, corner radius] per corner. */
-const BLUE = [0x23, 0x60, 0xd8], WHITE = [255, 255, 255], MINT = [0x6f, 0xf0, 0xc6];     // LG rejects gradients; appinfo.json iconColor must be the same blue
-const E = [[94, 74, 36], [298, 74, 28], [298, 130, 28], [162, 130, 16], [162, 270, 16], [298, 270, 28], [298, 326, 28], [94, 326, 36]];
-const PLAY = [[162, 142, 0], [300, 200, 15], [162, 258, 0]];
+/* The logo ("Ribbon") on a 400 x 400 square. [x, y, corner radius] per corner. The same shapes are in src/js/look.js. */
+const BACK = [0xff, 0xf0, 0xf4], PALE = [0xff, 0xb0, 0xc9], PINK = [0xff, 0x4f, 0x8b], BERRY = [0x8a, 0x15, 0x50];     // LG rejects gradients; appinfo.json iconColor must be the same as BACK
+const bar = (x0, y0, x1, y1) => [[x0, y0, 29], [x1, y0, 29], [x1, y1, 29], [x0, y1, 29]];
+const SPINE = bar(100, 72, 158, 328), TOP = bar(100, 72, 300, 130), BOTTOM = bar(100, 270, 300, 328);
+const PLAY = [[178, 153.68, 12], [326.23, 200, 12], [178, 246.32, 12]];      // rounded: the tip is at 298
 
 /** Corners with a radius become arcs: {line: points for drawing, svg: the same as a path}. */
 function outline(c) {
@@ -43,12 +44,12 @@ function outline(c) {
   });
   return { line, svg: svg + 'Z' };
 }
-const SHAPES = [[outline(PLAY), MINT], [outline(E), WHITE]];
+const SHAPES = [[outline(SPINE), PALE], [outline(TOP), PINK], [outline(BOTTOM), BERRY], [outline(PLAY), PINK]];       // painted in this order
 
 /** Raw rows as PNG stores them: a filter byte, then RGBA pixels. */
 function pixels(size) {
   const S = 8, raw = Buffer.alloc(size * (size * 4 + 1)), n = size * S, k = 400 / n;      // 8 x 8 samples per pixel for smooth edges
-  const hit = new Uint8Array(n * n);                                                       // 1 = play, 2 = E
+  const hit = new Uint8Array(n * n);                                                       // number of the shape on top
   SHAPES.forEach(([shape], id) => {
     for (let y = 0; y < n; y++) {
       const py = (y + 0.5) * k, xs = [], l = shape.line;
@@ -59,7 +60,7 @@ function pixels(size) {
   });
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const c = [0, 0, 0];
-    for (let sy = 0; sy < S; sy++) for (let sx = 0; sx < S; sx++) { const h = hit[(y * S + sy) * n + x * S + sx], rgb = h ? SHAPES[h - 1][1] : BLUE; for (let i = 0; i < 3; i++) c[i] += rgb[i]; }
+    for (let sy = 0; sy < S; sy++) for (let sx = 0; sx < S; sx++) { const h = hit[(y * S + sy) * n + x * S + sx], rgb = h ? SHAPES[h - 1][1] : BACK; for (let i = 0; i < 3; i++) c[i] += rgb[i]; }
     const o = y * (size * 4 + 1) + 1 + x * 4;
     for (let i = 0; i < 3; i++) raw[o + i] = Math.round(c[i] / S / S);
     raw[o + 3] = 255;
@@ -107,6 +108,6 @@ const store = path.join(__dirname, '..', 'store');
 fs.mkdirSync(store, { recursive: true });
 fs.writeFileSync(path.join(store, 'icon-400.png'), icon(400));
 const hex = (c) => '#' + c.map((x) => x.toString(16).padStart(2, '0')).join('');
-fs.writeFileSync(path.join(store, 'logo.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="${hex(BLUE)}"/>${SHAPES.map(([p, c]) => `<path fill="${hex(c)}" d="${p.svg}"/>`).join('')}</svg>\n`);
+fs.writeFileSync(path.join(store, 'logo.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="${hex(BACK)}"/>${SHAPES.map(([p, c]) => `<path fill="${hex(c)}" d="${p.svg}"/>`).join('')}</svg>\n`);
 fs.writeFileSync(path.join(__dirname, '..', 'pc', 'ellie.ico'), ico([16, 20, 24, 32, 48, 256]));
 console.log('Wrote src/icon.png, src/largeIcon.png, store/icon-400.png, store/logo.svg and pc/ellie.ico');

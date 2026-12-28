@@ -152,10 +152,10 @@
   function setLang(l) { if (l === IPTV.i18n.lang) return; Store.setSetting('lang', l); location.reload(); }
   function langBtn() { return h('div.lang', { 'data-group': 'lang' }, [btn(IPTV.i18n.names[IPTV.rtl ? 'en' : 'ar'], function () { setLang(IPTV.rtl ? 'en' : 'ar'); })]); }
 
-  /** Blue panel with the logo, left of the playlist forms. */
+  /** Panel with the logo, left of the playlist forms. */
   function brandPanel() {
     var mark = h('div');
-    mark.innerHTML = '<svg width="180" height="222" viewBox="94 74 204 252" aria-hidden="true">' + IPTV.look.logo() + '</svg>';
+    mark.innerHTML = '<svg width="210" height="210" viewBox="0 0 400 400" aria-hidden="true">' + IPTV.look.logo() + '</svg>';
     return h('div.brand-panel', null, [h('div.in', null, [mark, h('div.t', { text: IPTV.config.name }),
       h('div.s', { text: T('Your channels, movies and series in one place.') })])]);
   }
@@ -465,7 +465,7 @@
 
   /* ======================= Classic layout: the chosen title or channel, at the right ======================= */
   function Info(catName) {
-    var el = h('div.info'), guide = Guide(catName, true), timer = null, wait = null, shown = null, cache = {};
+    var el = h('div.about-title'), guide = Guide(catName, true), timer = null, wait = null, shown = null, cache = {};
     function movie(item, sub) {
       var name = item.title || item.name, key = item.type + item.id, poster = h('div.poster', { style: { backgroundColor: u.colorFor(name) } }, [h('div.fallback', { dir: 'auto', text: name })]);
       var facts = h('div.facts', { text: [sub, factsText(item)].filter(Boolean).join('  ·  ') }), plot = h('div.plot', { dir: 'auto', text: item.plot || '' });

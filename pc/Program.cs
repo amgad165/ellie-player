@@ -10,7 +10,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Ellie for PC")]
 [assembly: AssemblyProduct("Ellie for PC")]
-[assembly: AssemblyDescription("Shares your video folders with Ellie Player on your TV")]
+[assembly: AssemblyDescription("Shares your video folders with Ellie Pro Player on your TV")]
 [assembly: AssemblyCompany("AmgadTech")]
 [assembly: AssemblyVersion("1.0.0.0")]
 
@@ -64,7 +64,7 @@ namespace EllieForPC
     class MainWindow : Form
     {
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        static readonly Color Brand = Color.FromArgb(0x23, 0x60, 0xD8), Ink = Color.FromArgb(0x17, 0x1B, 0x24), Muted = Color.FromArgb(0x5A, 0x63, 0x73), Line = Color.FromArgb(0xD9, 0xDE, 0xE7);
+        static readonly Color Brand = Color.FromArgb(0xC2, 0x25, 0x5F), Ink = Color.FromArgb(0x17, 0x1B, 0x24), Muted = Color.FromArgb(0x5A, 0x63, 0x73), Line = Color.FromArgb(0xD9, 0xDE, 0xE7);
 
         readonly Config config; readonly Library library; readonly Server server;
         readonly float scale;
@@ -96,7 +96,7 @@ namespace EllieForPC
 
             Controls.Add(Rule(296));
             Controls.Add(Lbl("Connect a TV", 32, 312, 300, 26, 12f, FontStyle.Bold, Ink));
-            Controls.Add(Lbl("On the TV, open Ellie Player, choose My PC and select this computer. Then enter this code:", 32, 340, 400, 48, 10f, FontStyle.Regular, Muted));
+            Controls.Add(Lbl("On the TV, open Ellie Pro Player, choose My PC and select this computer. Then enter this code:", 32, 340, 400, 48, 10f, FontStyle.Regular, Muted));
             address = Lbl("", 32, 396, 400, 24, 10f, FontStyle.Regular, Muted); Controls.Add(address);
             code = Lbl("", 440, 324, 292, 80, 34f, FontStyle.Bold, Brand); code.TextAlign = ContentAlignment.MiddleRight; Controls.Add(code);
 

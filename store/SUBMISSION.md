@@ -4,7 +4,7 @@ Sources: LG's developer site and LG's own checklist (v5.0), read on 2026-12-23. 
 pages: screenshot size/count, age-rating form, review time, documents asked from sellers. The Seller Lounge form shows these.
 
 ## A. Decide first
-1. **App name.** Chosen: **Ellie Player**. Still to do: search "Ellie" in the LG store on a TV, and check trademarks. LG refuses names already used in the store.
+1. **App name.** Chosen: **Ellie Pro Player**. Still to do: search "Ellie" in the LG store on a TV, and check trademarks. LG refuses names already used in the store.
 2. **App id.** `com.ellieplayer.app`. Can never change after publishing.
 3. **Support e-mail.** Chosen: amgad.mourad18@gmail.com. Shown publicly in the privacy policy and used for LG's review messages.
 4. **Seller type.** Chosen: **individual**, registered in Seller Lounge as **AmgadTech** (the name shown in the store). Use the same name in the privacy policy and UX scenario.
@@ -52,7 +52,7 @@ Notes from the submission:
 
 1. Sign in with an LG account and register as a seller (you accept the terms yourself).
 2. Create the app and upload the packages from `npm run package`: `uhd_1920x1080` (4K TVs) and `fhd_1280x720` (Full HD TVs). (1.0.2 was one 4K file.)
-3. Upload `store/icon-400.png` (400x400, square, solid background; the tile color must be the same: `#2360d8`) and screenshots 1, 2, 3, 4, 8 and 5 from `store/screenshots/` (LG takes 6 at most).
+3. Upload `store/icon-400.png` (400x400, square, solid background; the tile color must be the same: `#fff0f4` since 1.6.0) and screenshots 1, 2, 3, 4, 8 and 5 from `store/screenshots/` (LG takes 6 at most).
 4. Paste the texts from `store/listing.md`.
 5. Geo-block: LG's checklist says "Yes" gets a multi-region app rejected.
 6. Data safety: no data collected, no third-party SDKs (true for this version; update it when payments are added).

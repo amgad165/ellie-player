@@ -6,7 +6,7 @@ require('./harness').run(5188, 9340, async ({ SCALE, sleep, check, ev, key, leav
   pc = await fixture.start(47855);
   try {
   const txt = (sel) => ev(`(document.querySelector('${sel}')||{}).textContent||''`), P = '#player-panel', V = `document.getElementById('video')`, card = `document.getElementById('player-card').textContent`;
-  const back = () => key(BACK), title = () => txt(P + ' h2'), row = () => txt(P + ' .row.focused'), ready = `!!(window.IPTV&&IPTV.App&&document.querySelector('.screen.active'))`;
+  const back = () => key(BACK), title = () => txt(P + ' h2'), row = () => txt(P + ' .row.focused'), ready = `!!(window.IPTV&&IPTV.App&&document.querySelector('.screen.active')&&!document.querySelector('#loader.boot'))`;
   const pick = async (re) => { const [i, n] = await ev(`(function(){var r=[].slice.call(document.querySelectorAll('${P} .row'));return [r.findIndex(function(x){return ${re}.test(x.textContent)}),r.findIndex(function(x){return x.classList.contains('focused')})]})()`); if (i < 0) return check('row ' + re, false, await txt(P)); await key(i > n ? DOWN : UP, Math.abs(i - n)); await key(OK); };
   const options = async () => { await key(DOWN); await key(RIGHT, 9); await key(OK); };
   const box = () => ev(`(function(){var r=${V}.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round)})()`), near = (a, b) => a.every((x, i) => Math.abs(x - b[i] * SCALE) <= 1.5);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=1920, height=1080">
-  <title>Ellie Player</title>
+  <title>Ellie Pro Player</title>
   <script src="js/config.js"></script>
   <script src="js/i18n.js"></script>   <!-- picks the language and css/app.css or css/app-rtl.css -->
   <script src="js/look.js"></script>   <!-- color theme and layout -->
@@ -14,7 +14,6 @@
   <canvas id="freeze" class="hidden"></canvas>
   <div id="stage">
     <div id="screens"></div>
-    <div id="lights"></div>
     <div id="player" class="hidden">
       <div id="player-spinner" class="spinner hidden"></div>
       <div id="player-subs" class="hidden" dir="auto"></div>
@@ -26,8 +25,10 @@
     </div>
     <div id="dialog" class="hidden"></div>
     <div id="toast" class="hidden"></div>
-    <div id="loader" class="hidden"><div class="spinner"></div><div id="loader-text"></div></div>
+    <!-- The loading screen: visible from the first moment ("boot"), app.js takes it away when Home is ready. -->
+    <div id="loader" class="boot"><div class="xmas"></div><div class="loader-mark"><div id="loader-logo"></div></div><div class="loader-name">Ellie Pro Player</div><div class="loader-greet"></div><div class="loader-bar"><i></i></div><div id="loader-text"></div></div>
   </div>
+  <script>document.getElementById('loader-logo').innerHTML = IPTV.look.movingLogo(); document.querySelector('.loader-greet').textContent = IPTV.t('Merry Christmas');</script>
 
   <!-- Plain scripts (no ES modules) so older webOS (4.x, Chromium 53) can run them. -->
   <script src="js/util.js"></script>

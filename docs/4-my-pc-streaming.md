@@ -10,7 +10,7 @@ Part of the app (1.0.2 and newer). It needs the free program **Ellie for PC** on
 5. The window shows a **6-digit code**. Closing the window leaves the program running next to the clock; to stop it, right-click its icon > Exit.
 
 ## On the TV
-1. Open Ellie Player and choose **My PC**.
+1. Open Ellie Pro Player and choose **My PC**.
 2. Choose the computer and enter the code.
 3. PC not in the list? Choose **Enter address** and type the address shown in Ellie for PC.
 

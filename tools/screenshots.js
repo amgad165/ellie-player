@@ -1,7 +1,8 @@
 // Checks the main flows with the test playlist and saves the store screenshots to store/screenshots.   node tools/screenshots.js
 'use strict';
 const fs = require('fs'), path = require('path');
-require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, sleep, check, cdp, ev, key, leave, type, mouse, until, shot, look, menu, click, clickOn, count, active, screenName, focus, playing, UP, LEFT, RIGHT, DOWN, OK, BACK }) => {
+process.env.PLAIN = '1';
+require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, started, sleep, check, cdp, ev, key, leave, type, mouse, until, shot, look, menu, click, clickOn, count, active, screenName, focus, playing, UP, LEFT, RIGHT, DOWN, OK, BACK }) => {
   // add the M3U playlist using only the remote keys
   await shot('7-add-playlist');
   // the demo, with the remote only
@@ -10,7 +11,7 @@ require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, sleep, check, cd
   check('demo has channels and movies', await ev(`Promise.all([IPTV.App.source.streams('live'),IPTV.App.source.streams('vod')]).then(function(r){return r[0].length===2&&r[1].length===4})`));
   await ev(`IPTV.App.login({type:'m3u',name:'Demo',url:IPTV.config.demo,id:IPTV.App.profile.id},true)`); await sleep(2500);
   check('demo is saved once', await ev(`IPTV.Store.profiles().length`) === 1);
-  await ev(`localStorage.clear()`); await cdp('Page.reload'); await sleep(1000); await until(`!!(window.IPTV && IPTV.App && document.querySelector('.screen.active'))`);
+  await ev(`localStorage.clear()`); await cdp('Page.reload'); await sleep(1000); await until(started);
   check('bundled font is used', await ev(`document.fonts.load('700 30px Figtree').then(function(f){return f.length===1})`));
   await key(UP); await key(RIGHT); await key(OK); await key(DOWN); await key(OK); await type('My playlist');
   await key(OK); check('OK in a text field moves to the next field', await ev(`IPTV.Nav.current.placeholder.indexOf('get.php')>0`));
@@ -29,6 +30,7 @@ require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, sleep, check, cd
   check('pointer movement shows info bar', await ev(`!document.getElementById('osd').classList.contains('hidden')`));
   await key(OK); check('OK opens the channel list', await ev(`document.querySelectorAll('#player-panel .row').length===2`)); await look('panel');
   await key(DOWN); await key(OK); check('picking a channel plays it', await until(`${playing}&&/channel 2/.test(document.querySelector('#osd').textContent)`));
+  check('the channel name is beside its logo', await ev(`(function(){var a=document.querySelector('.osd .chlogo').getBoundingClientRect(),b=document.querySelector('.osd .title').getBoundingClientRect();return b.left>a.right&&b.left<a.right+${60 * SCALE}&&b.top<a.bottom&&b.bottom>a.top&&b.right<innerWidth})()`));
   await key(UP); await sleep(600); check('UP/DOWN changes channel', await until(playing) && await ev(`/Live test/.test(document.querySelector('#osd').textContent)`)); await look('live');
   await leave(); check('BACK leaves the player', await ev(`!IPTV.Player.isOpen()`));
   await key(BACK, 2); check('BACK returns home', await ev(screenName) === 'home');
@@ -70,7 +72,8 @@ require('./harness').run(5181, 9333, async ({ SCALE, PORT, dir, sleep, check, cd
   await shot('5-search'); await key(BACK, 2); check('BACK from search returns home', await ev(screenName) === 'home');
 
   // privacy policy, adult PIN
-  await menu(6); check('menu opens Settings', await ev(screenName) === 'settings'); await shot('6-settings');
+  await menu(6); check('menu opens Settings', await ev(screenName) === 'settings'); await sleep(500); await shot('6-settings');
+  await ev(`IPTV.App.push(IPTV.Screens.Appearance())`); await sleep(600); await shot('9-appearance'); await key(BACK); check('back in Settings', await ev(screenName) === 'settings');
   check('settings fit on screen', await ev(`Array.prototype.every.call(document.querySelectorAll('.screen.active .focusable, .screen.active p'),function(e){return e.getBoundingClientRect().bottom<${1050 * SCALE}})`));
   await ev(`Array.prototype.filter.call(document.querySelectorAll('.screen.active .btn'),function(b){return /Privacy policy/.test(b.textContent)})[0]._onSelect()`);
   check('privacy policy fits on screen', await ev(`document.querySelector('.policy').getBoundingClientRect().bottom<${1050 * SCALE}`), await ev(`document.querySelector('.policy').getBoundingClientRect().bottom`));

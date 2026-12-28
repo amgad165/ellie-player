@@ -1,4 +1,4 @@
-# Install Ellie Player on your own LG TV, without the store
+# Install Ellie Pro Player on your own LG TV, without the store
 
 Free, allowed by LG, and it does not touch the review. The PC sends the app file (`.ipk`, about 100 KB) to the TV over the home network,
 like copying from a USB stick. After that the app runs on the TV by itself.

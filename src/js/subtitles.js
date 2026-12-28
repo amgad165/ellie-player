@@ -69,7 +69,8 @@
   function call(method, path, body, token) { return twice(function () { return callOnce(method, path, body, token); }); }
   function callOnce(method, path, body, token) {
     var base = token ? hostFor(config().api, (Store.subsAccount() || {}).host) : config().api;
-    var headers = { 'Api-Key': config().key, 'X-User-Agent': IPTV.config.name + ' v' + IPTV.config.version, Accept: '*/*' };
+    // the name registered at opensubtitles.com, from before the app was called Ellie Pro Player
+    var headers = { 'Api-Key': config().key, 'X-User-Agent': 'Ellie Player v' + IPTV.config.version, Accept: '*/*' };
     if (body) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = 'Bearer ' + token;
     return within(fetch(base + path, { method: method, headers: headers, credentials: 'omit', body: body ? JSON.stringify(body) : undefined })).then(function (r) {

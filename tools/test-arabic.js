@@ -10,9 +10,9 @@ const state = require('./sample-provider')(5192);
 
 require('./harness').run(5186, 9338, async ({ SCALE, sleep, check, cdp, ev, key, until, look, count, active, screenName, focus, playing, UP, LEFT, RIGHT, DOWN, OK, BACK }) => {
   check('every text in the source has a translation', !without.length, without);
-  const ready = `!!(window.IPTV&&IPTV.App&&document.querySelector('.screen.active'))`;
+  const ready = `!!(window.IPTV&&IPTV.App&&document.querySelector('.screen.active')&&!document.querySelector('#loader.boot'))`;
   // Latin words on the screen that are neither names nor from the provider, and boxes that leave the screen
-  const latin = async (allow) => ev(`(function(){var out=[],w=document.createTreeWalker(document.getElementById('stage'),4),n;while(n=w.nextNode()){var p=n.parentElement;if(!p.offsetParent||getComputedStyle(p).visibility==='hidden')continue;var t=n.textContent.replace(/Ellie( Player| for PC)?|IPTV|Xtream Codes|M3U|OpenSubtitles(\\.com)?|opensubtitles\\.com|HLS|MPEG-TS|OK|CH|PIN|English|HD|Full|4K|https?:\\S*|\\S+@\\S+|amgad\\S*/g,' ');if(/[a-z]{2}/i.test(t)&&!(${allow || '/^$/'}).test(n.textContent))out.push(n.textContent)}return out})()`);
+  const latin = async (allow) => ev(`(function(){var out=[],w=document.createTreeWalker(document.getElementById('stage'),4),n;while(n=w.nextNode()){var p=n.parentElement;if(!p.offsetParent||getComputedStyle(p).visibility==='hidden')continue;var t=n.textContent.replace(/Ellie( Pro Player| for PC)?|IPTV|Xtream Codes|M3U|OpenSubtitles(\\.com)?|opensubtitles\\.com|HLS|MPEG-TS|OK|CH|PIN|English|HD|Full|4K|https?:\\S*|\\S+@\\S+|amgad\\S*/g,' ');if(/[a-z]{2}/i.test(t)&&!(${allow || '/^$/'}).test(n.textContent))out.push(n.textContent)}return out})()`);
   const outside = () => ev(`[].filter.call(document.querySelectorAll('.screen.active .btn,.screen.active .chip,.screen.active .nav-item,.screen.active h1,.screen.active input,.screen.active .setting *,.screen.active .policy *,.osd:not(.hidden) .btn,#dialog .box *'),function(e){if(!e.offsetParent||e.closest('.list-in'))return false;var r=e.getBoundingClientRect();return r.width&&(r.left<0||r.right>innerWidth+1||r.bottom>innerHeight||r.top<0)}).map(function(e){return e.textContent.slice(0,40)})`);
   const view = async (name, allow) => { await sleep(500); await look('ar-' + name); const l = await latin(allow), o = await outside(); check(name + ' is Arabic', !l.length, l); check(name + ' stays on the screen', !o.length, o); };
   const go = async (n) => { await key(UP, 6); await key(RIGHT, 7); await key(LEFT, n); await key(OK); };      // as harness menu(), mirrored
@@ -36,7 +36,7 @@ require('./harness').run(5186, 9338, async ({ SCALE, sleep, check, cdp, ev, key,
   await go(1); await until(`document.querySelectorAll('${active}.row').length>5`); await view('live', names);
   await key(LEFT); await key(LEFT); check('star is left of the channel', await ev(`IPTV.Nav.current.classList.contains('star')`)); await key(RIGHT);
   await key(OK); await until(playing, 60000); await view('live-player', names);
-  await sleep(10500); await key(UP); await sleep(700); await until(playing, 30000); await key(RIGHT); check('RIGHT opens the recent channels', /آخر القنوات/.test(await ev(`document.getElementById('player-panel').textContent`))); await view('recent', names); await key(BACK, 2);
+  await until(`IPTV.Store.history(IPTV.App.profile.id).some(function(x){return x.type==='live'||x.item&&x.item.type==='live'})`, 40000); await sleep(500); await key(UP); await sleep(700); await until(playing, 30000); await key(RIGHT); check('RIGHT opens the recent channels', /آخر القنوات/.test(await ev(`document.getElementById('player-panel').textContent`))); await view('recent', names); await key(BACK, 2);
 
   await go(5); await view('search', names); check('search starts with Arabic letters', await ev(`document.querySelector('.key').textContent`) === 'ا');
   await ev(`(function(){var i=document.querySelector('${active}input');i.value='inceptoin';i.dispatchEvent(new Event('input'))})()`); await sleep(700); await view('results', names);

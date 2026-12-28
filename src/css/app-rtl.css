@@ -10,49 +10,47 @@
 :root, [data-theme=midnight] {
   --ink: #08090c; --ink-rgb: 8,9,12; --panel: #0c0e12; --panel-rgb: 12,14,18; --surface: #15171d; --surface-rgb: 21,23,29; --surface2: #343843; --line: #2a2e37; --card: #1c1f27; --card-rgb: 28,31,39;
   --card2: #232730; --text: #f5f6f8; --soft: #d5d9e1; --muted: #a9afbb; --blue: #3d8bff; --blue-rgb: 61,139,255;
-  --blue-soft: #7db2ff; --blue-deep: #1d4fae; --brand: #2360d8; --logo-play: #6ff0c6; --focus: #ffffff;
+  --blue-soft: #7db2ff; --blue-deep: #1d4fae; --brand: #2360d8; --focus: #ffffff;
 }
 [data-theme=pink] {
   --ink: #130a10; --ink-rgb: 19,10,16; --panel: #190e15; --panel-rgb: 25,14,21; --surface: #24141e; --surface-rgb: 36,20,30; --surface2: #4f2d41; --line: #402536; --card: #2c1825; --card-rgb: 44,24,37;
   --card2: #35202d; --text: #fff5f9; --soft: #eed8e3; --muted: #c8abba; --blue: #ff5c93; --blue-rgb: 255,92,147;
-  --blue-soft: #ff9cbd; --blue-deep: #a81650; --brand: #c2255f; --logo-play: #ffd0df; --focus: #ffe4ed;
+  --blue-soft: #ff9cbd; --blue-deep: #a81650; --brand: #c2255f; --focus: #ffe4ed;
 }
 [data-theme=purple] {
   --ink: #0d0a16; --ink-rgb: 13,10,22; --panel: #120e1d; --panel-rgb: 18,14,29; --surface: #1b1629; --surface-rgb: 27,22,41; --surface2: #41365f; --line: #33294c; --card: #221b33; --card-rgb: 34,27,51;
   --card2: #2a2240; --text: #f7f5ff; --soft: #dcd6ee; --muted: #b2a9cb; --blue: #9b72ff; --blue-rgb: 155,114,255;
-  --blue-soft: #c0a6ff; --blue-deep: #5a2fc2; --brand: #6a3fd6; --logo-play: #ffd58a; --focus: #eee7ff;
+  --blue-soft: #c0a6ff; --blue-deep: #5a2fc2; --brand: #6a3fd6; --focus: #eee7ff;
 }
 [data-theme=green] {
   --ink: #07100c; --ink-rgb: 7,16,12; --panel: #0a1510; --panel-rgb: 10,21,16; --surface: #12201a; --surface-rgb: 18,32,26; --surface2: #2c4a3c; --line: #233c31; --card: #182a22; --card-rgb: 24,42,34;
   --card2: #1f352b; --text: #f3faf6; --soft: #d0e2d8; --muted: #a0b8ac; --blue: #2fbf7f; --blue-rgb: 47,191,127;
-  --blue-soft: #74dcae; --blue-deep: #0c6b43; --brand: #12764c; --logo-play: #ffe08a; --focus: #e2f8ec;
+  --blue-soft: #74dcae; --blue-deep: #0c6b43; --brand: #12764c; --focus: #e2f8ec;
 }
 [data-theme=red] {
   --ink: #130b09; --ink-rgb: 19,11,9; --panel: #190f0c; --panel-rgb: 25,15,12; --surface: #251713; --surface-rgb: 37,23,19; --surface2: #523229; --line: #42281f; --card: #2e1c17; --card-rgb: 46,28,23;
   --card2: #38241d; --text: #fff7f4; --soft: #eedad3; --muted: #c9aea5; --blue: #ff6b4a; --blue-rgb: 255,107,74;
-  --blue-soft: #ffa48e; --blue-deep: #a8321a; --brand: #b93a20; --logo-play: #ffd9a0; --focus: #ffebe4;
+  --blue-soft: #ffa48e; --blue-deep: #a8321a; --brand: #b93a20; --focus: #ffebe4;
 }
 [data-theme=black] {
   --ink: #000000; --ink-rgb: 0,0,0; --panel: #050505; --panel-rgb: 5,5,5; --surface: #121212; --surface-rgb: 18,18,18; --surface2: #363636; --line: #2b2b2b; --card: #1a1a1a; --card-rgb: 26,26,26;
   --card2: #222222; --text: #f7f7f7; --soft: #d8d8d8; --muted: #acacac; --blue: #3d8bff; --blue-rgb: 61,139,255;
-  --blue-soft: #7db2ff; --blue-deep: #1d4fae; --brand: #2360d8; --logo-play: #6ff0c6; --focus: #ffffff;
+  --blue-soft: #7db2ff; --blue-deep: #1d4fae; --brand: #2360d8; --focus: #ffffff;
 }
 [data-theme=christmas] {
-  --ink: #07130e; --ink-rgb: 7,19,14; --panel: #0a1913; --panel-rgb: 10,25,19; --surface: #112720; --surface-rgb: 17,39,32; --surface2: #2d5243; --line: #234437; --card: #173229; --card-rgb: 23,50,41;
-  --card2: #1e3e32; --text: #fffaf0; --soft: #dfe6dc; --muted: #a9bfb1; --blue: #f04f4a; --blue-rgb: 240,79,74;
-  --blue-soft: #ff9f95; --blue-deep: #a51c22; --brand: #b3202a; --logo-play: #ffd166; --focus: #fff1d6;
+  --ink: #0a110e; --ink-rgb: 10,17,14; --panel: #0e1713; --panel-rgb: 14,23,19; --surface: #15211b; --surface-rgb: 21,33,27; --surface2: #2c3f35; --line: #22332a; --card: #1a2821; --card-rgb: 26,40,33;
+  --card2: #22342b; --text: #fbf7ee; --soft: #dcd9cd; --muted: #a5aba1; --blue: #e6bf78; --blue-rgb: 230,191,120;
+  --blue-soft: #efd29c; --blue-deep: #8a6424; --brand: #b3202a; --focus: #fbf3e2;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: var(--ink); }
-#lights { display: none; position: absolute; right: 0; top: 0; z-index: 4; pointer-events: none; }
-[data-theme=christmas] #lights { display: block; }
-.playing #lights { display: none !important; }
 body {
   font-family: Figtree, "LG Smart UI", "Segoe UI", Roboto, Arial, sans-serif;
   color: var(--text); -webkit-user-select: none; user-select: none;
 }
 #stage { /* ltr */ position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--ink); }
+@media (width: 1280px) and (height: 720px) { #stage { /* ltr */ transform: scale(.66667); } }   /* Full HD TVs: right size before app.js runs */
 #screens, .screen { position: absolute; right: 0; top: 0; width: 1920px; height: 1080px; }
 .screen { display: none; }
 .screen.active { display: block; }
@@ -83,8 +81,7 @@ h2 { font-size: 30px; font-weight: 600; line-height: 1.2; }
 /* ---------- top menu ---------- */
 .nav { position: absolute; right: 96px; left: 76px; top: 48px; height: 64px; display: flex; align-items: center; z-index: 5; }
 .nav .mark { width: 56px; height: 56px; border-radius: 12px; overflow: hidden; }
-.nav .mark svg { display: block; background: var(--brand); }
-.logo-play { fill: var(--logo-play); }
+.nav .mark svg { display: block; background: #fff0f4; }
 .nav .app-name { font-size: 30px; font-weight: 700; margin: 0 18px 0 52px; }
 .nav-item {
   position: relative; height: 64px; padding: 0 20px; margin-left: 8px; border-radius: 10px;
@@ -299,9 +296,9 @@ h2 { font-size: 30px; font-weight: 600; line-height: 1.2; }
 }
 .field input::-webkit-input-placeholder { color: #8b92a0; }
 
-.brand-panel { position: absolute; right: 0; top: 0; width: 760px; height: 1080px; background: var(--brand); }
+.brand-panel { position: absolute; right: 0; top: 0; width: 760px; height: 1080px; background: #7a1148; }
 .brand-panel .in { position: absolute; right: 96px; top: 360px; width: 560px; }
-.brand-panel svg { display: block; }
+.brand-panel svg { display: block; border-radius: 44px; background: #fff0f4; }
 .brand-panel .t { font-size: 72px; font-weight: 700; line-height: 1; margin-top: 62px; }
 .brand-panel .s { font-size: 30px; line-height: 1.45; margin-top: 28px; }
 .lang { position: absolute; right: 96px; bottom: 84px; }
@@ -481,9 +478,31 @@ h2 { font-size: 30px; font-weight: 600; line-height: 1.2; }
 #dialog .field { margin-bottom: 32px; }
 #toast { position: absolute; right: 50%; bottom: 70px; transform: translateX(50%); background: var(--focus); color: var(--ink); padding: 22px 40px; border-radius: 12px; font-size: 27px; font-weight: 600; z-index: 90; white-space: nowrap; }
 #loader { position: absolute; right: 0; top: 0; left: 0; bottom: 0; background: rgba(var(--ink-rgb),.82); z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-#loader-text { font-size: 28px; font-weight: 500; margin-top: 32px; color: var(--soft); }
+#loader-text { min-height: 40px; font-size: 28px; font-weight: 500; margin-top: 30px; color: var(--soft); }
+#loader.boot { background: var(--ink); }
+#loader.boot-out { opacity: 0; transition: opacity .2s; }
+.loader-name { display: none; margin-top: 40px; font-size: 56px; font-weight: 700; color: var(--text); animation: fade .5s .35s ease-out backwards; }
+.boot .loader-name { display: block; }
+.loader-bar { position: relative; width: 300px; height: 6px; margin-top: 36px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+.loader-bar i { position: absolute; right: 0; top: 0; width: 110px; height: 6px; border-radius: 3px; background: #ff4f8b; animation: loader-run 1.3s ease-in-out infinite; }
+/* the logo, 240 x 240: the ribbons slide in, then the play button keeps beating. Only transform and opacity move */
+#loader-logo { /* ltr */ position: relative; width: 240px; height: 240px; border-radius: 52px; background: #fff0f4; overflow: hidden; direction: ltr; }
+#loader-logo b { /* ltr */ position: absolute; display: block; }
+#loader-logo .spine { /* ltr */ left: 60px; top: 43.2px; width: 34.8px; height: 153.6px; border-radius: 17.4px; background: #ffb0c9; }
+#loader-logo .top { /* ltr */ left: 60px; top: 43.2px; width: 120px; height: 34.8px; border-radius: 17.4px; background: #ff4f8b; }
+#loader-logo .bottom { /* ltr */ left: 60px; top: 162px; width: 120px; height: 34.8px; border-radius: 17.4px; background: #8a1550; }
+#loader-logo .play { /* ltr */ left: 0; top: 0; width: 240px; height: 240px; transform-origin: 140px 120px; animation: loader-beat 1.3s .7s ease-in-out infinite; }
+.boot #loader-logo .spine { /* ltr */ animation: loader-up .4s cubic-bezier(.2,.7,.3,1) backwards; }
+.boot #loader-logo .top { /* ltr */ animation: loader-in .45s .15s cubic-bezier(.2,.7,.3,1) backwards; }
+.boot #loader-logo .bottom { /* ltr */ animation: loader-in .45s .3s cubic-bezier(.2,.7,.3,1) backwards; }
+.boot #loader-logo .play { /* ltr */ animation: loader-pop .35s .5s ease-out backwards, loader-beat 1.3s .85s ease-in-out infinite; }
 .spinner { width: 80px; height: 80px; border: 7px solid rgba(255,255,255,.18); border-top-color: #fff; border-radius: 50%; animation: spin .9s linear infinite; }
 #player-spinner { position: absolute; right: 920px; top: 500px; }
+@keyframes loader-run { from { transform: translate3d(110px,0,0); } to { transform: translate3d(-300px,0,0); } }
+@keyframes loader-in { from { opacity: 0; transform: translate3d(-180px,0,0); } }
+@keyframes loader-up { from { opacity: 0; transform: translate3d(0,200px,0); } }
+@keyframes loader-pop { from { opacity: 0; transform: scale(.3); } }
+@keyframes loader-beat { 0%, 60%, 100% { transform: scale(1); } 30% { transform: scale(1.14); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- appearance (Settings) ---------- */
@@ -541,17 +560,17 @@ h2 { font-size: 30px; font-weight: 600; line-height: 1.2; }
 .classic .live-item .chlogo { width: 62px; height: 46px; font-size: 21px; }
 .classic .star { height: 62px; }
 .classic.live .hints { right: 486px; bottom: 26px; }
-.info { position: absolute; right: 1300px; top: 140px; width: 524px; bottom: 40px; overflow: hidden; }
-.info .poster { width: 330px; height: 484px; }
-.info .poster.flat { width: 524px; height: 295px; }
-.info > .t { margin-top: 28px; font-size: 38px; font-weight: 700; line-height: 1.15; max-height: 92px; overflow: hidden; word-wrap: break-word; }
-.info .facts { margin-top: 14px; font-size: 25px; white-space: normal; max-height: 70px; line-height: 1.35; }
-.info .plot { margin-top: 14px; font-size: 25px; -webkit-line-clamp: 5; }
+.about-title { position: absolute; right: 1300px; top: 140px; width: 524px; bottom: 40px; overflow: hidden; }
+.about-title .poster { width: 330px; height: 484px; }
+.about-title .poster.flat { width: 524px; height: 295px; }
+.about-title > .t { margin-top: 28px; font-size: 38px; font-weight: 700; line-height: 1.15; max-height: 92px; overflow: hidden; word-wrap: break-word; }
+.about-title .facts { margin-top: 14px; font-size: 25px; white-space: normal; max-height: 70px; line-height: 1.35; }
+.about-title .plot { margin-top: 14px; font-size: 25px; -webkit-line-clamp: 5; }
 .guide.long { right: 0; top: 0; width: 524px; height: 880px; padding: 36px; }
 .guide.long .nx div { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-screen=home].classic .items { right: 326px; top: 46px; width: 920px; }
 [data-screen=home].classic .name-row { width: 880px; }
-[data-screen=home].classic .info { right: 1290px; top: 48px; width: 534px; }
+[data-screen=home].classic .about-title { right: 1290px; top: 48px; width: 534px; }
 [data-screen=home].classic .guide.long { width: 534px; height: 984px; }
 .items .head { width: 880px; height: 66px; padding: 26px 24px 0; font-size: 26px; color: var(--soft); }
 .classic .items .empty { padding: 60px 24px; }
@@ -603,6 +622,26 @@ h2 { font-size: 30px; font-weight: 600; line-height: 1.2; }
 .pick .row.selected { background: var(--surface2); }
 .pick .row.focused { background: var(--focus); }
 
+/* ---------- Christmas: still pictures from src/xmas (tools/make-xmas.js), loaded only with this theme. "html", because the small samples in Settings have data-theme too ---------- */
+.xmas, .loader-greet { display: none; }
+html[data-theme=christmas] .xmas { display: block; position: absolute; right: 890px; top: 130px; width: 1030px; height: 520px; background: url(../xmas/snow.svg) no-repeat; }
+html[data-theme=christmas] .xmas::before { content: ""; position: absolute; right: 560px; top: -12px; width: 449px; height: 570px; background: url(../xmas/tree.webp) 0 0/100% 100% no-repeat; opacity: .7; }
+html[data-theme=christmas] [data-screen=home] .side-poster { left: 550px; }   /* the tree stands at the edge, so it does not hide the faces on a wide picture */
+html[data-theme=christmas] .nav:not(.side)::before { content: ""; position: absolute; right: 1284px; top: -48px; width: 180px; height: 124px; background: url(../xmas/ornaments.svg) no-repeat; }
+html[data-theme=christmas][data-layout=simple] .nav:not(.side)::before { right: 1180px; }
+html[data-theme=christmas] .side.wide::before { content: ""; position: absolute; right: 40px; top: 538px; width: 220px; height: 279px; background: url(../xmas/tree.webp) 0 0/100% 100% no-repeat; opacity: .75; }
+html[data-theme=christmas] .nav .mark { position: relative; overflow: visible; }
+html[data-theme=christmas] .nav .mark svg { border-radius: 12px; }
+html[data-theme=christmas] .nav .mark::after { /* ltr */ content: ""; position: absolute; left: -11px; top: -15px; width: 44px; height: 28px; background: url(../xmas/hat.svg) 0 0/100% 100% no-repeat; }
+html[data-theme=christmas] .boot .xmas { right: 0; top: 0; width: 1920px; height: 1080px; background: url(../xmas/snow-large.svg) no-repeat; z-index: -1; }
+html[data-theme=christmas] .boot .xmas::before { right: 1190px; top: 84px; width: 720px; height: 914px; opacity: .75; }
+html[data-theme=christmas] .boot .xmas::after { content: ""; position: absolute; right: 200px; top: 0; width: 420px; height: 370px; background: url(../xmas/ornaments-large.svg) no-repeat; }
+html[data-theme=christmas] .boot .loader-mark { position: relative; }
+html[data-theme=christmas] .boot .loader-mark::after { /* ltr */ content: ""; position: absolute; left: -44px; top: -61px; width: 184px; height: 119px; background: url(../xmas/hat.svg) 0 0/100% 100% no-repeat; animation: fade .3s .5s ease-out backwards; }
+html[data-theme=christmas] .boot .loader-greet { display: block; margin-top: 12px; font-size: 28px; font-weight: 500; color: var(--blue); animation: fade .5s .35s ease-out backwards; }
+html[data-theme=christmas] .loader-bar i { background: var(--blue); }
+html[data-theme=christmas] #loader:not(.boot) .xmas { display: none; }
+
 /* ---------- focus: always solid white, or a white ring on pictures and fields ---------- */
 .btn.focused, .chip.focused, .segment.focused, .pc-setup .row.focused, .nav-item.focused, .cat.focused, .key.focused, .text-tile.focused, .row.focused, .star.focused, .ch-tile.focused,
 .profile-list .row.focused { background: var(--focus); color: var(--ink); }
@@ -636,7 +675,7 @@ h2 { font-size: 30px; font-weight: 600; line-height: 1.2; }
 #player-panel.hidden { transform: translate3d(80px,0,0); }
 
 /* ---------- names in the other script: written in their own direction, but starting at the same side as everything else ---------- */
-.n, .name, .plot, .big-title, .osd .title, .poster .fallback, .search-note, .guide .t, .guide .prog, .guide .desc, .guide .nx div, .text-tile, .cast, .info > .t, .tile .s { text-align: right; }
+.n, .name, .plot, .big-title, .osd .title, .poster .fallback, .search-note, .guide .t, .guide .prog, .guide .desc, .guide .nx div, .text-tile, .cast, .about-title > .t, .tile .s { text-align: right; }
 
 /* ---------- Arabic: time always runs from left to right, as in every video player ---------- */
 [dir=rtl] .timeline, [dir=rtl] .controls, [dir=rtl] .jump, [dir=rtl] .track, [dir=rtl] .bar, [dir=rtl] .times { direction: ltr; }

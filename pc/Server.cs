@@ -382,7 +382,7 @@ namespace EllieForPC
     {
         public const int FirstPort = 47810;
         public string Name = Environment.MachineName;
-        public const string Version = "1.1.0";
+        public const string Version = "1.1.1";
         [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint flags);
 
         public int Port { get; private set; }

@@ -1,6 +1,6 @@
 # UX scenario text (copy into LG's template)
 
-**Version:** 1.0.2. **Developer / e-mail:** AmgadTech / amgad.mourad18@gmail.com
+**Version:** 1.0.2 (the document for newer versions is written by `tools/make-ux-doc.ps1`, which is more recent than this text). **Developer / e-mail:** AmgadTech / amgad.mourad18@gmail.com
 
 ## Login information for QA
 No account is needed. On first start choose **Try the demo**. It opens this test playlist, which can also be typed under **M3U link**:

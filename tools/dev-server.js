@@ -11,7 +11,7 @@ const path = require('path');
 const PORT = Number(process.env.PORT) || 5180;
 const ROOT = path.join(__dirname, '..', 'src');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.m3u': 'audio/x-mpegurl; charset=utf-8' };
+  '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.m3u': 'audio/x-mpegurl; charset=utf-8' };
 
 function proxy(target, res, redirects) {
   let u;
@@ -44,4 +44,4 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(buf);
   });
-}).listen(PORT, () => console.log('Ellie Player dev server: http://localhost:' + PORT + '  (test playlist: http://localhost:' + PORT + '/test.m3u)'));
+}).listen(PORT, () => console.log('Ellie Pro Player dev server: http://localhost:' + PORT + '  (test playlist: http://localhost:' + PORT + '/test.m3u)'));

@@ -111,7 +111,7 @@
     'Refresh': 'تحديث', 'All videos': 'كل الفيديوهات', 'Recently added': 'أضيف مؤخرًا', 'You stopped at {0}.': 'توقفت عند {0}.', 'Play from start': 'تشغيل من البداية',
     /* appearance */
     'Appearance': 'المظهر', 'Colors and layout of the app.': 'ألوان التطبيق وطريقة عرض المحتوى.', 'Change': 'تغيير', 'Colors': 'الألوان', 'Layout': 'طريقة العرض',
-    'Midnight blue': 'أزرق داكن', 'Pink': 'وردي', 'Purple': 'بنفسجي', 'Green': 'أخضر', 'Warm red': 'أحمر دافئ', 'Pure black': 'أسود', 'Christmas': 'الكريسماس',
+    'Midnight blue': 'أزرق داكن', 'Pink': 'وردي', 'Purple': 'بنفسجي', 'Green': 'أخضر', 'Warm red': 'أحمر دافئ', 'Pure black': 'أسود', 'Christmas': 'الكريسماس', 'Merry Christmas': 'عيد ميلاد مجيد',
     'Cinema': 'سينما', 'Classic': 'كلاسيكي', 'Simple': 'بسيط',
     'Large pictures and rows of posters. Best for movies and series.': 'صور كبيرة وصفوف من الملصقات. الأفضل للأفلام والمسلسلات.',
     'Menu at the side and lists of names. Best for large playlists.': 'القائمة على الجانب والمحتوى بالأسماء. الأفضل لقوائم التشغيل الكبيرة.',

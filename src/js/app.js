@@ -247,6 +247,15 @@
     document.getElementById('stage').style.transform = s === 1 ? '' : 'scale(' + s + ')';
   }
 
+  /* The loading screen of the start stays until the lists are there: at least one second, so it never just flashes, and at most six. */
+  function endBoot() {
+    var el = document.getElementById('loader'), lib = App.lib, ms = window.performance && performance.now ? performance.now() : 6000;
+    var ready = dialogState || !App.profile || App.profile && (App.profile.type === 'pc' || lib && (lib.peek('vod') || lib.peek('live')));
+    if (!dialogState && (ms < 1300 || !ready && ms < 6000)) { setTimeout(endBoot, 100); return; }
+    el.classList.add('boot-out');
+    setTimeout(function () { el.classList.remove('boot', 'boot-out'); u.hideLoader(); }, 220);
+  }
+
   function start() {
     fit();
     window.addEventListener('resize', fit);
@@ -255,7 +264,6 @@
     document.addEventListener('click', onPointer);
     document.addEventListener('wheel', onWheel);
     Player.init();
-    document.getElementById('lights').innerHTML = IPTV.look.lights();
     setInterval(function () {
       var t = u.fmtClock(new Date()), c = document.querySelectorAll('.clock');
       for (var i = 0; i < c.length; i++) c[i].textContent = t;
@@ -267,6 +275,7 @@
     var active = Store.profiles().filter(function (p) { return p.id === activeId; })[0];
     App.reset(Store.profiles().length ? S.Profiles() : S.EditProfile(null));
     if (active) App.login(active);
+    endBoot();
   }
 
   IPTV.App = App;

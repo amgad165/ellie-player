@@ -40,21 +40,15 @@
       if (root.getAttribute('data-layout') !== Look.layout) root.setAttribute('data-layout', Look.layout);
     },
 
-    /** The logo in the colors of the theme. */
+    /** The logo: three ribbons and a play button on a 400 x 400 square. Its colors are the same in every theme. Icons: tools/make-icons.js. */
     logo: function () {
-      return '<path class="logo-play" d="M162 142L267.1 186.17A15 15 0 0 1 267.1 213.83L162 258Z"/><path fill="#ffffff" d="M94 110A36 36 0 0 1 130 74L270 74A28 28 0 0 1 298 102L298 102A28 28 0 0 1 270 130L178 130A16 16 0 0 0 162 146L162 254A16 16 0 0 0 178 270L270 270A28 28 0 0 1 298 298L298 298A28 28 0 0 1 270 326L130 326A36 36 0 0 1 94 290Z"/>';
+      return '<rect x="100" y="72" width="58" height="256" rx="29" fill="#ffb0c9"/><rect x="100" y="72" width="200" height="58" rx="29" fill="#ff4f8b"/>' +
+        '<rect x="100" y="270" width="200" height="58" rx="29" fill="#8a1550"/><path fill="#ff4f8b" stroke="#ff4f8b" stroke-width="24" stroke-linejoin="round" d="M190 170L286 200L190 230Z"/>';
     },
-    /** A string of lights along the top edge at Christmas. It stands still: moving things cost speed on a TV. */
-    lights: function () {
-      var wire = 'M0 6', bulbs = '', colors = ['#ff5a52', '#ffd166', '#5fd38d', '#fff4dc'], n = 0, W = 240;
-      for (var x = 0; x < 1920; x += W) {
-        wire += 'Q' + (x + W / 2) + ' 40 ' + (x + W) + ' 6';
-        for (var i = 1; i < 5; i++) {
-          var t = i / 5, bx = x + W * t, by = 6 * (1 - t) * (1 - t) + 80 * t * (1 - t) + 6 * t * t, c = colors[n++ % 4];
-          bulbs += '<rect x="' + (bx - 4) + '" y="' + (by - 1) + '" width="8" height="7" rx="2" fill="#3c4a40"/><ellipse cx="' + bx + '" cy="' + (by + 14) + '" rx="7" ry="10" fill="' + c + '"/>';
-        }
-      }
-      return '<svg width="1920" height="52" viewBox="0 0 1920 52" aria-hidden="true"><path d="' + wire + '" fill="none" stroke="#3c4a40" stroke-width="3"/>' + bulbs + '</svg>';
+    /** The same logo in parts that the loading screen moves (#loader-logo in app.css). HTML boxes: the TV's graphics chip moves them, SVG parts would need the processor. */
+    movingLogo: function () {
+      return '<b class="spine"></b><b class="top"></b><b class="bottom"></b><b class="play"><svg width="240" height="240" viewBox="0 0 400 400" aria-hidden="true">' +
+        '<path fill="#ff4f8b" stroke="#ff4f8b" stroke-width="24" stroke-linejoin="round" d="M190 170L286 200L190 230Z"/></svg></b>';
     }
   };
   IPTV.look = Look;

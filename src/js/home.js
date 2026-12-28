@@ -73,7 +73,7 @@
     var backdrop = h('div.backdrop'), sidePoster = h('div.side-poster.hidden');
     var hero = h('div.hero', { 'data-group': 'hero' });
     var rows = UI.Rows({ onFocus: preview, onUp: toHero });
-    var el = UI.screen('home', [backdrop, h('div.scrim'), sidePoster, UI.topNav('home'), hero, rows.el]);
+    var el = UI.screen('home', [backdrop, h('div.scrim'), h('div.xmas'), sidePoster, UI.topNav('home'), hero, rows.el]);
     var shown = null, featured = null, timer = null, infoCache = {}, content = Content(render), openItem = content.openItem, resume = content.resume, epText = content.epText;
 
     /* ---------- the description on top ---------- */

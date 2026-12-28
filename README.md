@@ -1,4 +1,4 @@
-# Ellie Player (LG webOS)
+# Ellie Pro Player (LG webOS)
 
 A "bring your own playlist" IPTV player for LG TVs, similar to IPTV Smarters. The user enters the
 Xtream Codes login (server, username, password) or the M3U link they got from their IPTV provider.
@@ -33,6 +33,7 @@ src/            the packaged app (this folder becomes the .ipk)
   js/api.js     Xtream + M3U sources (same interface)
   js/pc.js      finds, pairs with and reads the PC; js/pc-screens.js is its page
   js/nav.js     remote-control spatial navigation
+  xmas/         still pictures of the Christmas theme (node tools/make-xmas.js)
   js/look.js    color themes, Christmas dates, layouts and the logo
   js/player.js  full-screen player and OSD
   js/library.js lists saved on the TV, name clean-up, search
