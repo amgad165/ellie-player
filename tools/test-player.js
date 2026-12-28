@@ -15,7 +15,7 @@ require('./harness').run(5183, 9335, async ({ PORT, sleep, check, ev, key, leave
   })()`);
   await menu(1); await until(`document.querySelectorAll('${active}.row').length>5`); await key(RIGHT); await sleep(900);
   check('TV guide shows now and next', /On now.*Evening News.*Next.*Weather/.test(await ev(`document.querySelector('.guide').textContent`))); await look('guide');
-  await key(OK); check('broken channel explains itself', await until(`/not available/.test(document.getElementById('player-card').textContent)`, 40000)); await look('error');
+  await key(OK); check('broken channel explains itself', await until(`/not available/.test(document.getElementById('player-card').textContent)`, 40000)); await sleep(600); await look('error');
   await ev(`window.acc.activeConn=1`); await key(OK); check('busy subscription is explained', await until(`/in use/.test(document.getElementById('player-card').textContent)`, 40000));
   await key(RIGHT); await key(OK); check('another channel can be chosen', await ev(`document.querySelectorAll('#player-panel .row').length`) === 10);
   await key(UP); check('list wraps to the last channel', /300/.test(await ev(`document.querySelector('#player-panel .row.focused').textContent`))); await look('panel300');

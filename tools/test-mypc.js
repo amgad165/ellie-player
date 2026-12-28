@@ -1,5 +1,6 @@
 // Checks "My PC" in the TV app together with the real Ellie for PC program.   npm run build-pc && node tools/test-mypc.js
 'use strict';
+process.env.PLAIN = '1';   // it remakes a store picture: normal colors
 const fixture = require('./pc-fixture');
 const PC_PORT = 47921;
 let pc;
